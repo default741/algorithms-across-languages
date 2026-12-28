@@ -8,6 +8,7 @@ ignore = ["D105"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["D1", "E402"]
+"languages/python/tests/*" = ["D1"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

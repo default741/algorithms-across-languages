@@ -29,3 +29,6 @@ bin/
 /src/images/
 __pycache__/
 .venv/
+
+# Benchmark builds
+/benchmark/__pycache__/
