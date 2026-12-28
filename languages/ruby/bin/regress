@@ -1,0 +1,36 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Command line program; see shared/SPEC.md.
+require 'json'
+require_relative '../lib/regress'
+
+def now_ns = Process.clock_gettime(Process::CLOCK_MONOTONIC, :nanosecond)
+
+abort 'usage: regress DATA.csv [EPOCHS] [LEARNING_RATE] [WARMUP] [REPEATS]' unless ARGV.size.between?(1, 5)
+
+begin
+  path, *given = ARGV
+  values = given + %w[500 0.1 0 1].drop(given.size)
+  epochs, warmup, repeats = values.values_at(0, 2, 3).map { |value| Integer(value, 10) }
+  learning_rate = Float(values[1])
+  unless epochs >= 0 && learning_rate.positive? && warmup >= 0 && repeats >= 1
+    raise ArgumentError, 'invalid option value'
+  end
+
+  data = Regress::Dataset.load(path)
+rescue ArgumentError, Regress::DatasetError => e
+  abort e.message
+end
+
+warmup.times { Regress::Model.fit(data, epochs, learning_rate) }
+model = nil
+times = Array.new(repeats) do
+  start = now_ns
+  model = Regress::Model.fit(data, epochs, learning_rate)
+  now_ns - start
+end
+
+metrics = model.evaluate(data)
+puts JSON.generate(rows: data.rows, features: data.features, weights: model.weights, bias: model.bias,
+                   rmse: metrics.rmse, r2: metrics.r2, train_ns: times)

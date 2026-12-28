@@ -68,7 +68,8 @@ git clone https://github.com/default741/v-regres.git
 cd v-regres
 sudo apt update
 sudo apt install -y build-essential clang pkg-config unzip libpcre2-dev libgc-dev \
-    libevent-dev zlib1g-dev libssl-dev libyaml-dev libffi-dev rustc openjdk-25-jdk-headless
+    libevent-dev zlib1g-dev libssl-dev libyaml-dev libffi-dev rustc openjdk-25-jdk-headless \
+    python3-venv
 bash benchmark/install_toolchains.sh
 ```
 
@@ -91,7 +92,8 @@ pip install -r requirements-dev.txt
 python benchmark/report.py
 ```
 
-Drawing the figures needs Chrome, Edge or Chromium.
+Drawing the figures needs Chrome, Edge or Chromium. This step only reads `raw.json`, so it can also be
+done on another computer.
 
 ## The original V library
 

@@ -3,7 +3,7 @@
 #
 # Needs these Ubuntu packages first (see README.md):
 #   build-essential clang pkg-config unzip libpcre2-dev libgc-dev libevent-dev
-#   zlib1g-dev libssl-dev libyaml-dev libffi-dev rustc openjdk-25-jdk-headless
+#   zlib1g-dev libssl-dev libyaml-dev libffi-dev rustc openjdk-25-jdk-headless python3-venv
 #
 # Every download is checked against the SHA-256 value published by its project.
 # Usage: install_toolchains.sh [zig|nim|crystal|odin|v|ruby ...]   (default: all)

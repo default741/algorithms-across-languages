@@ -228,7 +228,7 @@ def dot_figure(values: dict[str, float], title: str, ticks: list[float], file: s
         automargin=True,
         tickfont={"color": INK},
     )
-    style(figure, 120 + 30 * len(order))
+    style(figure, 120 + 22 * len(order))
     figure.write_image(IMAGES / file)
 
 
@@ -332,7 +332,9 @@ A processor target with wider vectors (or, for Java, without them):
 All {sum(key.endswith("@1") for key in RAW["models"])} programs measured at 98 rows gave
 {len(models)} distinct model(s), compared bit by bit.
 """
-    (ROOT / "docs" / "results" / "language-benchmark.md").write_text(page, encoding="utf-8")
+    (ROOT / "docs" / "results" / "language-benchmark.md").write_text(
+        page, encoding="utf-8", newline="\n"
+    )
     write_summary()
 
     timed = [*keys, *extra_keys()]
