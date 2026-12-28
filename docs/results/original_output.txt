@@ -1,0 +1,60 @@
+$ v run .   # original code, V 0.4.3, data: test_data.xlsx
++-----------------+---------------------+
+| house_size_sqft | house_price_dollars |
++-----------------+---------------------+
+|             300 |                7985 | 
+|             400 |                5627 | 
+|             500 |               10311 | 
+|             600 |                9317 | 
+|             700 |               12470 | 
+|             800 |                9306 | 
+|             900 |               13973 | 
+|            1000 |               11028 | 
+|            1100 |               13936 | 
+|            1200 |               16963 | 
++-----------------+---------------------+
+
+linear_regression.LinearRegression{
+    weights: tabular.Series{
+        data: [9.914]
+        shape: [1, 1]
+        series_name: 'initial_weights'
+    }
+    bias: 3699.686
+    learning_rate: 1.e-08
+    iterations: 500
+    zero_weight_bias: false
+    num_features: 1
+    r_square: 0.974
+}
+
+$ v run .   # original code, V 0.4.3, data: test_data_mv.xlsx
++-----------------+-----------------+-----------------+---------------------+
+| house_size_sqft |  no_of_bedrooms | no_of_bathrooms | house_price_dollars |
++-----------------+-----------------+-----------------+---------------------+
+|            7420 |               4 |               2 |               87930 | 
+|            8960 |               4 |               4 |              103247 | 
+|            9960 |               3 |               2 |              111277 | 
+|            7500 |               4 |               2 |               88279 | 
+|            7420 |               4 |               1 |               85762 | 
+|            7500 |               3 |               3 |               85143 | 
+|            8580 |               4 |               3 |               98644 | 
+|           16200 |               5 |               3 |              172478 | 
+|            8100 |               4 |               1 |               92021 | 
+|            5750 |               3 |               2 |               70285 | 
++-----------------+-----------------+-----------------+---------------------+
+
+linear_regression.LinearRegression{
+    weights: tabular.Series{
+        data: [9.9, 4387.197, 2520.224]
+        shape: [3, 1]
+        series_name: 'initial_weights'
+    }
+    bias: -5803.171
+    learning_rate: 1.e-08
+    iterations: 500
+    zero_weight_bias: false
+    num_features: 3
+    r_square: 0.967
+}
+
