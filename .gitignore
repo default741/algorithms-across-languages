@@ -9,7 +9,7 @@ CSCI_6221_V
 
 # Ignore binary output folders
 bin/
-!/languages/ruby/bin/
+!/studies/linear-regression/languages/ruby/bin/
 
 # Ignore common editor/system specific metadata
 .DS_Store
@@ -27,7 +27,7 @@ bin/
 .editorconfig
 *.html
 /images/
-/src/images/
+/studies/linear-regression/v-regress/src/images/
 __pycache__/
 .venv/
 
