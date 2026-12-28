@@ -14,8 +14,8 @@ with standard libraries only and one written specification. All ten programs pro
 model, equal in every bit, so differences in speed do not come from different arithmetic. On 98,000 rows, Java, C and Odin train in 159 to 169 milliseconds. Python takes 70 times
 as long as C, and Ruby 122 times. V takes nine times as long as C although it uses the same C
 compiler, because its safe array access hides loops from the optimizer. A documented attribute
-removes most of that gap. On the original 98 rows the picture reverses: every language finishes
-within a tenth of a second, and Java, the fastest trainer, comes last. The paper describes the
+removes most of that gap. On the original 98 rows the picture changes: every language finishes
+within a tenth of a second, and Java, among the fastest trainers, takes as long as Ruby. The paper describes the
 method, the results and their limits.
 
 ## 1. Problem
@@ -138,13 +138,20 @@ optional YJIT compiler makes it 1.4 times faster, which still leaves it behind P
 
 For a single run on the original 98 rows, starting the program counts for more than training. The
 languages compiled in advance finish in under 5 ms. Java needs 61 ms, because it must start its
-runtime and compile the code first. Python needs 36 ms. None of this would be noticed by a person
+runtime and compile the code first. Python needs 36 ms, and Ruby 58 ms. None of this would be noticed by a person
 waiting for the result.
 
 ### Building
 
 A clean build took 0.26 s in C, 0.55 s in Java and 1.8 s in Nim. It took 12.7 s in Zig and 19.5 s in V,
 the longest. Later builds are faster, since compilers keep intermediate results.
+
+### Repeatability
+
+The whole benchmark was repeated from a fresh copy with newly installed tools. All models were again
+identical. Training times changed by 0.6% (median), and by at most 3.4% on 98,000 rows, where the
+order of the languages stayed the same. Java and Ruby swapped places in the whole run on 98 rows, so
+they cannot be ranked there.
 
 ## 6. Analysis
 
@@ -249,4 +256,4 @@ and Vikra Krishnasamy. The 2026 revision and this study were made with AI assist
 6. M Yasser H. *Housing Prices Dataset.* Kaggle, CC0.
    <https://www.kaggle.com/datasets/yasserh/housing-prices-dataset>
 
-The code, data and all measurements are at <https://github.com/default741/v-regres>.
+The code, data and all measurements are at <https://github.com/default741/algorithms-across-languages>.

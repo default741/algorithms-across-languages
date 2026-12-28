@@ -100,7 +100,8 @@ the machine then affects all languages, not just one. Training, total run time a
 runs are pinned to one logical processor.
 
 All samples are kept in `benchmark/results/raw.json`. The tables and figures are generated
-from it by `benchmark/report.py`.
+from it by `benchmark/report.py`. A second full run is in `raw_repeat.json`, and
+`benchmark/compare.py` compares the two.
 
 ## Threats to validity
 

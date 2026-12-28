@@ -109,8 +109,9 @@ For a single fit from start to finish, starting up counts as well.
 | Ruby | 57.6 | 20,163 |
 | Java | 61.2 | 500 |
 
-**On the real dataset the order changes.** Java, the fastest trainer after warm-up, is last,
-because it has to start its runtime and compile first. Python finishes before it. And every
+**On the real dataset the order changes.** Java, among the fastest trainers after warm-up, drops to
+the back with Ruby, because it has to start its runtime and compile first. The two are too close to
+rank: in a repeat of the benchmark Ruby was the slower one. Python finishes before both. And every
 language is done in under a tenth of a second, so nobody would notice the difference.
 
 ## Memory
@@ -150,6 +151,25 @@ no shared system libraries. The size of a runtime depends on how it was packaged
 
 Ruby (150) and Nim (151) needed the fewest lines, and C (342) the most. Nim comes closest to
 offering both: as short as Ruby, and 89 times faster.
+
+## Repeatability
+
+The whole benchmark was run a second time, from a fresh copy of the project with newly installed
+toolchains. All models were again identical. The two runs differ little:
+
+| Measure | Typical change | Largest change |
+|---|---:|---|
+| Training time | 0.6% | +19.3% (V, 98 rows), then −8.0% (V with iterator loops) |
+| Total run time | 1.3% | −8.8% (Java, 98 rows) |
+| Peak memory | 0.5% | +10.1% (Ruby, 98,000 rows) |
+| Clean build | 1.4% | −3.4% (Java) |
+
+The typical change is the median over all programs and sizes. At 98,000 rows no training time
+changed by more than 3.4%, and the order of the languages stayed the same. V was 8.7 times slower
+than C instead of 9.0, and Python 68 times instead of 70.
+
+So differences of a few percent mean nothing here, while the main findings held in both runs. This
+shows repeatability on one machine only. `benchmark/compare.py` makes the comparison.
 
 What this means for choosing a language is discussed in the
 [language comparison](language-comparison.md).

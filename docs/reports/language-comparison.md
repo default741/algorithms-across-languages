@@ -83,8 +83,8 @@ Training times below are for 98,000 rows, and total times for one run on the ori
 
 ### Java
 
-- **Measured:** 159 ms after warm-up, level with C. A single run on the original data took 61 ms, the
-  longest of all, and memory peaked at 118 MiB.
+- **Measured:** 159 ms after warm-up, level with C. A single run on the original data took 61 ms, about
+  as long as Ruby's, and memory peaked at 118 MiB.
 - **Judgement:** Suits long-running services, where start-up hardly counts. Records make the code
   shorter than Java's reputation suggests. Documentation and tools are excellent.
 

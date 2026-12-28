@@ -1,4 +1,7 @@
-# v-regress
+# Algorithms across languages
+
+The same algorithms, written from scratch in different programming languages, then checked and
+benchmarked. The first study is linear regression in ten languages.
 
 **How does linear regression, written from scratch, fare in ten programming languages?**
 
@@ -11,7 +14,7 @@ results in every bit. Their speed differs by a factor of more than 100.
 *Median time to train on 98,000 rows (scaled copies of the 98-row dataset), 500 epochs, one
 processor core.*
 
-The project began in autumn 2023 as a linear regression library in V, a team project for
+The project began in autumn 2023 as v-regress, a linear regression library in V and a team project for
 Advanced Software Paradigms (CSCI 6221), a graduate course at George Washington University.
 That library is still here, in `src`.
 
@@ -35,7 +38,8 @@ WSL2.
 
 - **Java, C and Odin train equally fast,** within 7% of each other.
 - **On the original 98 rows, speed hardly matters.** Every language finishes in under a tenth of
-  a second. Java, the fastest trainer, is then last, because it has to start up first.
+  a second. Java, among the fastest trainers, is then as slow as Ruby, because it has to
+  start up first.
 - **V was nine times slower than C,** although it uses the same C compiler. Its safe array access
   hides the loop from the optimizer. V's documented attribute for skipping the checks brings it
   to 189 ms, level with Zig and C++.
@@ -64,8 +68,8 @@ Crystal, Odin and Ruby. They go into `~/v-regress-toolchains` and are checked ag
 published checksums:
 
 ```bash
-git clone https://github.com/default741/v-regres.git
-cd v-regres
+git clone https://github.com/default741/algorithms-across-languages.git
+cd algorithms-across-languages
 sudo apt update
 sudo apt install -y build-essential clang pkg-config unzip libpcre2-dev libgc-dev \
     libevent-dev zlib1g-dev libssl-dev libyaml-dev libffi-dev rustc openjdk-25-jdk-headless \
@@ -190,7 +194,8 @@ docs/         whitepaper, reports, learning guide, results, coursework
 
 ## Limitations
 
-- One laptop, one virtual machine and one kind of program were measured.
+- One laptop, one virtual machine and one kind of program were measured. A second full run changed
+  training times by 0.6% (median).
 - There is one version per language. An expert may find a faster one.
 - The larger datasets repeat the same 98 rows, and the prices are not real market data.
 - Libraries such as NumPy were ruled out. Real projects would use them.
