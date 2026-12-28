@@ -1,0 +1,6 @@
+-r requirements.txt
+markdown==3.*
+numpy==2.*
+openpyxl==3.*
+pytest==9.*
+ruff
