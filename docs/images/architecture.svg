@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 925 425" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Architecture: an Excel file is read by read_xlsx_v, stored in tabular, fitted by linear_regression, and shown by visualize_table and py_plot">
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#444"/></marker></defs>
+<rect width="925" height="425" fill="#fff"/>
+<line x1="185" y1="72" x2="200" y2="72" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="365" y1="72" x2="380" y2="72" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="545" y1="72" x2="560" y2="72" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="725" y1="72" x2="740" y2="72" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="462" y1="104" x2="462" y2="170" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="462" y1="234" x2="462" y2="300" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="822" y1="104" x2="822" y2="170" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="822" y1="234" x2="822" y2="300" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="740" y1="332" x2="725" y2="332" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="642" y1="104" x2="642" y2="170" stroke="#444" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<line x1="765" y1="104" x2="700" y2="170" stroke="#444" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<rect x="20" y="40" width="165" height="64" rx="8" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.5"/><text x="102.5" y="68" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">Excel file</text><text x="102.5" y="88" text-anchor="middle" font-size="12" fill="#555">.xlsx</text>
+<rect x="200" y="40" width="165" height="64" rx="8" fill="#fdeee5" stroke="#f47230" stroke-width="1.5"/><text x="282.5" y="68" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">read_xlsx_v</text><text x="282.5" y="88" text-anchor="middle" font-size="12" fill="#555">unzip, parse XML</text>
+<rect x="380" y="40" width="165" height="64" rx="8" fill="#e6f0fd" stroke="#257de0" stroke-width="1.5"/><text x="462.5" y="68" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">main</text><text x="462.5" y="88" text-anchor="middle" font-size="12" fill="#555">runs every step</text>
+<rect x="560" y="40" width="165" height="64" rx="8" fill="#e6f0fd" stroke="#257de0" stroke-width="1.5"/><text x="642.5" y="68" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">tabular</text><text x="642.5" y="88" text-anchor="middle" font-size="12" fill="#555">DataFrame, Series</text>
+<rect x="740" y="40" width="165" height="64" rx="8" fill="#e6f0fd" stroke="#257de0" stroke-width="1.5"/><text x="822.5" y="68" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">linear_regression</text><text x="822.5" y="88" text-anchor="middle" font-size="12" fill="#555">scale, train, score</text>
+<rect x="380" y="170" width="165" height="64" rx="8" fill="#e6f0fd" stroke="#257de0" stroke-width="1.5"/><text x="462.5" y="198" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">visualize_table</text><text x="462.5" y="218" text-anchor="middle" font-size="12" fill="#555">formats rows</text>
+<rect x="560" y="170" width="165" height="64" rx="8" fill="#e6f0fd" stroke="#257de0" stroke-width="1.5"/><text x="642.5" y="198" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">utils</text><text x="642.5" y="218" text-anchor="middle" font-size="12" fill="#555">sum, mean, round, sqrt</text>
+<rect x="740" y="170" width="165" height="64" rx="8" fill="#e6f0fd" stroke="#257de0" stroke-width="1.5"/><text x="822.5" y="198" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">py_plot</text><text x="822.5" y="218" text-anchor="middle" font-size="12" fill="#555">writes JSON, runs Python</text>
+<rect x="380" y="300" width="165" height="64" rx="8" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.5"/><text x="462.5" y="328" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">Terminal</text><text x="462.5" y="348" text-anchor="middle" font-size="12" fill="#555">table and model</text>
+<rect x="560" y="300" width="165" height="64" rx="8" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.5"/><text x="642.5" y="328" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">Plot</text><text x="642.5" y="348" text-anchor="middle" font-size="12" fill="#555">JPEG and browser</text>
+<rect x="740" y="300" width="165" height="64" rx="8" fill="#e0f6f1" stroke="#00a383" stroke-width="1.5"/><text x="822.5" y="328" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">lr_plot.py</text><text x="822.5" y="348" text-anchor="middle" font-size="12" fill="#555">Plotly (Python)</text>
+<rect x="20" y="396" width="14" height="14" rx="3" fill="#e6f0fd" stroke="#257de0"/><text x="40" y="408" font-size="12" fill="#333">V module</text>
+<rect x="115" y="396" width="14" height="14" rx="3" fill="#fdeee5" stroke="#f47230"/><text x="135" y="408" font-size="12" fill="#333">Third-party V module</text>
+<rect x="280" y="396" width="14" height="14" rx="3" fill="#e0f6f1" stroke="#00a383"/><text x="300" y="408" font-size="12" fill="#333">Python script</text>
+<rect x="395" y="396" width="14" height="14" rx="3" fill="#f4f4f4" stroke="#8a8a8a"/><text x="415" y="408" font-size="12" fill="#333">Input or output</text>
+<line x1="520" y1="403" x2="548" y2="403" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/><text x="555" y="408" font-size="12" fill="#333">data flow</text>
+<line x1="630" y1="403" x2="658" y2="403" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/><text x="665" y="408" font-size="12" fill="#333">uses</text>
+</svg>

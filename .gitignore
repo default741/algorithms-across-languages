@@ -25,4 +25,7 @@ bin/
 
 .editorconfig
 *.html
-*.jpeg
+/images/
+/src/images/
+__pycache__/
+.venv/

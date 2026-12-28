@@ -1,142 +1,97 @@
-import numpy as np
+"""Draw actual values, predicted values and the regression line with Plotly."""
+
+import json
+from argparse import ArgumentParser, Namespace
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+
 import plotly.graph_objects as go
 
-from argparse import Namespace, ArgumentParser
-from pydantic import BaseModel
+IMAGE_PATH = Path("images/plot_image.jpeg")
 
 
-class ML_Data(BaseModel):
-    """A Pydantic model representing machine learning data with regression parameters.
+@dataclass
+class PlotData:
+    """Everything needed to draw one plot.
 
-    Attributes:
-        feature_data (list): List of feature data points.
-        target_data (list): List of corresponding target data points.
-
-        slope (float): Slope value for the linear regression equation.
-        intercept (float): Intercept value for the linear regression equation.
-
-        x_regress (list): List of x-values for the regression line.
-        y_regress (list): List of y-values for the regression line.
+    Without ``predicted_data``, the predictions are the points on the line.
     """
-
-    feature_data: list
-    target_data: list
 
     slope: float
     intercept: float
+    feature_data: list[float]
+    target_data: list[float]
+    predicted_data: list[float] = field(default_factory=list)
+    feature_label: str = "Feature_data"
+    target_label: str = "Target Data"
+    title: str = "Regression Plot"
+    show: bool = True
 
-    x_regress: list
-    y_regress: list
+    def __post_init__(self) -> None:
+        if not self.feature_data or len(self.feature_data) != len(self.target_data):
+            raise ValueError("feature and target data must be non-empty and equally long")
+        if not self.predicted_data:
+            self.predicted_data = [self.line(x) for x in self.feature_data]
 
-
-def get_arguments() -> Namespace:
-    """Parses command line arguments using argparse.
-
-    Returns:
-        argparse.Namespace: An object containing the parsed command line arguments.
-    """
-
-    # Create an ArgumentParser object
-    parser = ArgumentParser()
-
-    # Define command line arguments
-    parser.add_argument('--data', type=str, nargs='*', required=True,
-                        help='List of data points for analysis.')
-    parser.add_argument('--slope', type=float, required=True,
-                        help='Slope value for the linear equation.')
-    parser.add_argument('--intercept', type=float, required=True,
-                        help='Intercept value for the linear equation.')
-
-    # Parse the command line arguments and return the result
-    return parser.parse_args()
+    def line(self, x: float) -> float:
+        """Return the height of the regression line at ``x``."""
+        return self.slope * x + self.intercept
 
 
-def process_data(args: Namespace) -> ML_Data:
-    """
-    Process command line arguments and generate ML_Data object.
-
-    Args:
-        args (Namespace): Parsed command line arguments.
-
-    Returns:
-        ML_Data: An ML_Data object containing processed data and regression parameters.
-    """
-    # Create an instance of the ML_Data class
-    data_dict = ML_Data
-
-    # Extract data from command line arguments
-    data = args.data
-
-    # Split the data into feature and target data
-    data_dict.feature_data = list(map(float, data[:len(data) // 2]))
-    data_dict.target_data = list(map(float, data[len(data) // 2:]))
-
-    # Assign slope and intercept values
-    data_dict.slope = args.slope
-    data_dict.intercept = args.intercept
-
-    # Generate x and y values for the regression line
-    data_dict.x_regress = np.array(
-        [min(data_dict.feature_data), max(data_dict.feature_data)])
-    data_dict.y_regress = list(
-        map(lambda x: data_dict.slope * x + data_dict.intercept, data_dict.x_regress))
-
-    return data_dict
+def get_arguments(argv: Sequence[str] | None = None) -> Namespace:
+    """Parse the command line: either a JSON file or the values themselves."""
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, help="JSON file with the fields of PlotData")
+    parser.add_argument(
+        "--data", type=float, nargs="*", help="all feature values, then all target values"
+    )
+    parser.add_argument("--slope", type=float, help="slope of the regression line")
+    parser.add_argument("--intercept", type=float, help="intercept of the regression line")
+    args = parser.parse_args(argv)
+    if args.input is None and None in (args.data, args.slope, args.intercept):
+        parser.error("give either --input, or all of --data, --slope and --intercept")
+    return args
 
 
-def plot_graph(data_dict: ML_Data) -> None:
-    """Plot a graph using Plotly to visualize actual data, predicted data, and the regression line.
+def process_data(args: Namespace) -> PlotData:
+    """Build the plot data from the parsed arguments."""
+    if args.input is not None:
+        return PlotData(**json.loads(args.input.read_text(encoding="utf-8")))
+    middle = len(args.data) // 2
+    return PlotData(
+        slope=args.slope,
+        intercept=args.intercept,
+        feature_data=args.data[:middle],
+        target_data=args.data[middle:],
+    )
 
-    Args:
-        data_dict (ML_Data): An ML_Data object containing data and regression parameters.
-    """
 
-    # Create a Plotly Figure
-    fig = go.Figure()
+def build_figure(data: PlotData) -> go.Figure:
+    """Create the figure with its three traces."""
+    ends = [min(data.feature_data), max(data.feature_data)]
+    figure = go.Figure()
+    figure.add_scatter(x=data.feature_data, y=data.target_data, mode="markers", name="Actual Data")
+    figure.add_scatter(
+        x=data.feature_data, y=data.predicted_data, mode="markers", name="Predicted Data"
+    )
+    figure.add_scatter(x=ends, y=[data.line(x) for x in ends], mode="lines", name="Regression Line")
+    figure.update_layout(
+        title=data.title, xaxis_title=data.feature_label, yaxis_title=data.target_label
+    )
+    return figure
 
-    # Add actual data as scatter plot
-    fig.add_trace(go.Scatter(
-        x=data_dict.feature_data, y=data_dict.target_data,
-        mode='markers', name='Actual Data'
-    ))
 
-    # Calculate predicted values based on the regression parameters
-    predicted_values_list = [
-        (data_dict.slope * xi) + data_dict.intercept for xi in data_dict.feature_data]
-
-    # Add predicted data as another scatter plot
-    fig.add_trace(go.Scatter(
-        x=data_dict.feature_data, y=predicted_values_list,
-        mode='markers', name='Predicted Data'
-    ))
-
-    # Add the regression line as a line plot
-    fig.add_trace(go.Scatter(
-        x=data_dict.x_regress, y=data_dict.y_regress,
-        mode='lines', name='Regression Line'
-    ))
-
-    # Update layout with axis titles
-    fig.update_layout(xaxis_title='Feature_data',
-                      yaxis_title='Target Data', title='Regression Plot')
-
-    # Show the plot
-    fig.show()
-
-    # Save the plot as an image
-    fig.write_image('./images/plot_image.jpeg',
-                    format='jpeg', engine='kaleido')
-
-    # Print a success message
+def plot_graph(data: PlotData, image_path: Path = IMAGE_PATH) -> None:
+    """Save the plot as a JPEG and, if requested, open it in the browser."""
+    figure = build_figure(data)
+    # Saved first, so the image exists even if no browser can be opened.
+    image_path.parent.mkdir(parents=True, exist_ok=True)
+    figure.write_image(image_path, format="jpeg")
+    if data.show:
+        figure.show()
     print("Plotting Successful!")
 
 
-if __name__ == '__main__':
-    # Parse command line arguments
-    args = get_arguments()
-
-    # Process the parsed arguments and generate an ML_Data object
-    data_dict = process_data(args=args)
-
-    # Plot a graph using the processed data
-    plot_graph(data_dict=data_dict)
+if __name__ == "__main__":
+    plot_graph(process_data(get_arguments()))

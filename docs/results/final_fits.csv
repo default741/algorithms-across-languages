@@ -1,0 +1,9 @@
+dataset,setup,learning_rate,epochs,weights,bias,r2,rmse,cv_r2,cv_rmse
+test_data.xlsx,"raw features, estimated start",1e-08,500,9.913508,3700.496716,0.974460,1296.410,0.971165,1377.514
+test_data.xlsx,"raw features, zero start",1e-08,500,11.722634,0.012885,0.934230,2080.410,0.932035,2114.843
+test_data.xlsx,"scaled features, estimated start",0.1,500,9.913508,3700.496716,0.974460,1296.410,0.971165,1377.514
+test_data.xlsx,"scaled features, zero start",0.1,500,9.913508,3700.496716,0.974460,1296.410,0.971165,1377.514
+test_data_mv.xlsx,"raw features, estimated start",1e-08,500,9.900150 4387.199481 2520.230699,-5803.336488,0.967112,3833.542,0.939350,5205.885
+test_data_mv.xlsx,"raw features, zero start",1e-08,500,11.662906 0.039251 0.021615,0.012901,0.962219,4108.808,0.960647,4193.436
+test_data_mv.xlsx,"scaled features, estimated start",0.1,500,9.924388 -228.539011 179.894526,13645.318609,0.995940,1346.978,0.995436,1428.000
+test_data_mv.xlsx,"scaled features, zero start",0.1,500,9.924388 -228.539011 179.894526,13645.318609,0.995940,1346.978,0.995436,1428.000
