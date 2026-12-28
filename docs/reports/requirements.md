@@ -31,3 +31,14 @@ Both still hold.
 | The program can be configured without editing the source | Tests of the command line options |
 | Failures give a message and a non-zero exit code | Tests, and runs with a missing file and a missing Python |
 | Existing function names and default settings keep working | Comparison with the original output |
+
+## The language comparison
+
+| Requirement | How it is checked |
+|---|---|
+| Ten languages, using only their standard libraries | The programs in [languages](../../languages/README.md) |
+| Same data, steps, settings and number type | One [specification](../../shared/SPEC.md) |
+| Results agree within a relative 10⁻⁹ before any timing | `check.py`, and again in `run.py` at every data size |
+| Tests in every implementation | `check.py` runs them all |
+| One script reproduces every measurement | `run.py` |
+| Median and spread from repeated runs after warm-up | [Benchmark method](benchmark-method.md) |

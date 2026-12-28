@@ -1,8 +1,40 @@
 # Architecture
 
+The project has two parts: a comparison of ten languages, and the V library it grew from.
+
+## Part 1: The language comparison
+
+![Structure of the study](../images/study_architecture.svg)
+
+| Part | Responsibility |
+|---|---|
+| `shared/` | The specification, the data and the expected results |
+| `languages/` | Ten programs that do not depend on each other |
+| `benchmark/languages.toml` | How to build, run and test each one |
+| `benchmark/check.py` | Runs all tests and compares the results |
+| `benchmark/run.py` | Takes all measurements and stores every sample |
+| `benchmark/report.py` | Turns the samples into tables and figures |
+
+The scripts know a language only through `languages.toml`. To add one, write the program and
+describe its commands there.
+
+Each program prints one line of JSON, so the scripts treat all ten in the same way. Each has
+the same three parts:
+
+| Part | Responsibility |
+|---|---|
+| Dataset | Reads and checks the CSV file, and stores it by column |
+| Regression | Scales, trains, converts back and evaluates |
+| Main | Reads the options, times the fits and prints the result |
+
+The expected results come from the V library, so the new programs are tested against the
+original.
+
+## Part 2: The V library
+
 ![Modules and data flow](../images/architecture.svg)
 
-## Modules
+### Modules
 
 | Module | Responsibility | Depends on |
 |---|---|---|
@@ -19,7 +51,7 @@ Dependencies point one way, with no cycles. Each module can be tested alone.
 `src/evaluate` is a second program. It uses the same modules to produce the numbers
 in these documents.
 
-## What happens in a run
+### What happens in a run
 
 1. `main` reads the options.
 2. `read_xlsx_v.parse` returns the rows as text.
@@ -34,7 +66,7 @@ in these documents.
 The program stops with exit code 1 if reading, training or plotting fails, and with
 exit code 2 if an option is invalid.
 
-## Main data types
+### Main data types
 
 ```mermaid
 classDiagram
@@ -70,7 +102,7 @@ classDiagram
 
 The diagram leaves out some fields and methods.
 
-## The boundary between V and Python
+### The boundary between V and Python
 
 The team chose Python's Plotly library to draw the plot. The two sides share only the JSON file, whose fields match the `PlotGraph` struct in V and the
 `PlotData` class in Python. Neither side calls the other's functions.

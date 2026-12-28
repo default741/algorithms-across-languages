@@ -1,6 +1,6 @@
 """Measure every implementation and write benchmark/results/.
 
-Usage: python3 benchmark/run.py [--pilot]
+Usage: python3 benchmark/run.py [--pilot | --extras]
 
 Steps: copy the sources to a local folder, time clean builds, check that all programs
 give the same model at every data size, then measure training time, total run time and
@@ -53,6 +53,7 @@ SLOW_FIT_NS = 2_000_000_000
 WARMUP_NS, MEASURE_NS = 300_000_000, 700_000_000
 TOTAL_RUNS, SLOW_TOTAL_RUNS = 20, 5
 MEMORY_RUNS = 3
+LONG_WARMUP_FITS = 5000
 
 COMMENTS = {
     "python": ("#",),
@@ -181,7 +182,9 @@ def runtime_size(entry: Entry) -> int:
         java = Path(shutil.which("java")).resolve()
         return disk_size(java.parents[1])
     if entry.language == "ruby":
-        return disk_size(TOOLCHAINS / "ruby")
+        # The static library is only for embedding Ruby in other programs.
+        static = sum(p.stat().st_size for p in (TOOLCHAINS / "ruby").rglob("*.a"))
+        return disk_size(TOOLCHAINS / "ruby") - static
     if entry.language == "python":
         python = Path(shutil.which("python3")).resolve()
         return disk_size(python) + disk_size(Path(os.__file__).parent)
@@ -263,11 +266,60 @@ def measure(entries: list[Entry], first_fits: dict) -> dict:
     return {"train_ns": training, "total_seconds": total, "peak_memory_kib": memory}
 
 
+def measure_extras(entries: list[Entry]) -> dict:
+    """Measure sizes and code, and Java's smallest fits after a long warm-up.
+
+    The usual warm-up is planned from the first fit. In Java that one is slow, because
+    nothing is compiled yet, so the plan has too few warm-up fits at the smallest size.
+    """
+    long_warmup = [
+        fit(ENTRIES["java"], 1, LONG_WARMUP_FITS, 200)["train_ns"] for _ in range(PROCESSES)
+    ]
+    lines, programs, runtimes = {}, {}, {}
+    for entry in (entry for entry in entries if entry.group == "main"):
+        code, inline_tests = count_lines(entry, entry.sources)
+        tests, _ = count_lines(entry, entry.tests)
+        lines[entry.key] = {"program": code, "tests": tests + inline_tests}
+        programs[entry.key] = program_size(entry)
+        runtimes[entry.key] = runtime_size(entry)
+    return {
+        "java_long_warmup_ns": long_warmup,
+        "code_lines": lines,
+        "program_bytes": programs,
+        "runtime_bytes": runtimes,
+    }
+
+
+def program_size(entry: Entry) -> int:
+    """Return the size of the executable, the class files or the source files."""
+    out = WORK / "bin" / entry.key
+    if entry.kind == "compiled":
+        return disk_size(out / "regress")
+    if entry.kind == "jit":
+        return sum(path.stat().st_size for path in out.rglob("*.class"))
+    return sum(p.stat().st_size for pattern in entry.sources for p in folder(entry).glob(pattern))
+
+
+def update_extras() -> None:
+    """Repeat only the quick extra measurements, using the programs already built."""
+    path = RESULTS / "raw.json"
+    raw = json.loads(path.read_text(encoding="utf-8")) | measure_extras(list(ENTRIES.values()))
+    path.write_text(json.dumps(raw, indent=1) + "\n", encoding="utf-8")
+    print("Updated the extra measurements in benchmark/results/raw.json")
+
+
 def main() -> None:
     """Run the benchmark."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--pilot", action="store_true", help="measure once and write nothing")
-    pilot = parser.parse_args().pilot
+    parser.add_argument(
+        "--extras", action="store_true", help="repeat only the quick extra measurements"
+    )
+    options = parser.parse_args()
+    pilot = options.pilot
+    if options.extras:
+        update_extras()
+        return
 
     empty_folder(WORK)
     for name in ("languages", "src", "benchmark/v_library"):
@@ -310,20 +362,7 @@ def main() -> None:
     raw = {"environment": describe_machine(), "models": models, "build_seconds": builds}
     raw["first_fit_ns"] = {f"{key}@{copies}": ns for (key, copies), ns in first_fits.items()}
     raw |= measure(entries, first_fits)
-    raw["code_lines"], raw["program_bytes"], raw["runtime_bytes"] = {}, {}, {}
-    for entry in (entry for entry in entries if entry.group == "main"):
-        code, inline_tests = count_lines(entry, entry.sources)
-        tests, _ = count_lines(entry, entry.tests)
-        raw["code_lines"][entry.key] = {"program": code, "tests": tests + inline_tests}
-        out = WORK / "bin" / entry.key
-        raw["program_bytes"][entry.key] = (
-            disk_size(out / "regress")
-            if entry.kind == "compiled"
-            else sum(p.stat().st_size for p in out.rglob("*.class"))
-            if entry.kind == "jit"
-            else sum(p.stat().st_size for s in entry.sources for p in folder(entry).glob(s))
-        )
-        raw["runtime_bytes"][entry.key] = runtime_size(entry)
+    raw |= measure_extras(entries)
 
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / "raw.json").write_text(json.dumps(raw, indent=1) + "\n", encoding="utf-8")

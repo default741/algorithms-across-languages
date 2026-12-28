@@ -1,7 +1,10 @@
 # Learning guide
 
 This guide explains the terms used in v-regress, from basic to advanced. You need no
-background in machine learning or V.
+background in machine learning, benchmarking or any of the ten languages.
+
+Sections 1 to 7 follow the original V program in `src`. Sections 8 and 9 cover the
+[comparison of ten languages](reports/language-comparison.md).
 
 Each entry has a short definition, a plain explanation and its use in this project.
 
@@ -12,6 +15,8 @@ Each entry has a short definition, a plain explanation and its use in this proje
 5. [Training](#5-training)
 6. [Testing and evaluation](#6-testing-and-evaluation)
 7. [Software paradigms](#7-software-paradigms)
+8. [How languages run](#8-how-languages-run)
+9. [Benchmarking](#9-benchmarking)
 
 One small dataset is used throughout. It follows the rule *y = 2x + 1*:
 
@@ -508,8 +513,178 @@ contains other types.
 
 **In this project:** V starts Python and leaves the note in a JSON file.
 
+## 8. How languages run
+
+### Compiled language
+
+**Definition:** A language that is translated into processor instructions before the program
+runs.
+
+**In plain words:** A book translated in advance. Translating takes time, but reading it is
+fast.
+
+**In this project:** C, C++, V, Zig, Nim, Crystal and Odin work this way. V and Nim are first
+translated to C, which GCC then compiles.
+
+### Interpreted language
+
+**Definition:** A language whose programs are carried out by another program, the
+interpreter, step by step.
+
+**In plain words:** A live interpreter at a meeting. You can start at once, but every sentence
+takes longer.
+
+**In this project:** Python and Ruby. For each addition the interpreter must find out what kind
+of values it has, and then add them.
+
+### Just-in-time (JIT) compiler
+
+**Definition:** A compiler that translates parts of a program while it runs, once they have been
+used often.
+
+**In plain words:** The live interpreter writes down the sentences that keep coming back, and
+from then on reads them out.
+
+**In this project:** Java always uses one. Ruby has one called YJIT, which must be switched on.
+
+### Runtime
+
+**Definition:** The software that must be installed or built in for a program to run.
+
+**In plain words:** A record needs a record player.
+
+**In this project:** Java, Python and Ruby programs need theirs installed. The compiled programs
+carry a small one inside, or none.
+
+### Garbage collection
+
+**Definition:** Automatic release of memory that a program no longer uses.
+
+**In plain words:** Someone clears the empty plates, so you do not have to. It is convenient, but
+the waiter needs room and time to work.
+
+**In this project:** Java, Python, Ruby and Crystal manage memory automatically. In C, Zig and
+Odin the program releases its memory itself.
+
+### Boxed number
+
+**Definition:** A number stored as an object with extra information, reached through a
+reference.
+
+**In plain words:** Each number sits in its own labelled box, rather than next to the others on a
+shelf.
+
+**In this project:** Python lists hold references to boxed numbers. An array in C holds the
+numbers themselves.
+
+### Bounds check
+
+**Definition:** A test, at every access, that an index lies inside the array.
+
+**In plain words:** Checking that the shelf exists before you put something on it.
+
+**In this project:** Reading past the end of an array stops a V, Nim, Crystal, Odin or Java
+program with an error. In C it silently gives a wrong value or crashes.
+
+### Optimizing compiler
+
+**Definition:** A compiler that rewrites a program so that it runs faster but gives the same
+result.
+
+**In plain words:** A cook who reads the whole recipe first and prepares things in a better
+order.
+
+**In this project:** `-O3` asks GCC for this. The compiler needs to see the whole loop. In V, a
+function call inside the loop hid it, as explained in [results](reports/results.md).
+
+### SIMD and vectorization
+
+**Definition:** SIMD instructions do the same calculation on several numbers at once. A compiler
+that uses them has *vectorized* the loop.
+
+**In plain words:** Stamping four letters with one wide stamp.
+
+**In this project:** Loops that treat each row separately can be vectorized. Sums cannot, because
+adding in a different order would change the last digits, and the rules forbid that.
+
+### Floating-point order
+
+**Definition:** With limited digits, (a + b) + c can differ slightly from a + (b + c).
+
+**In plain words:** Rounding happens after every step, so the order of the steps matters.
+
+**In this project:** All ten programs add in the same order. Their results are therefore equal in
+every bit, not just close.
+
+## 9. Benchmarking
+
+### Benchmark
+
+**Definition:** A measurement of how a program performs, under conditions that can be repeated.
+
+**In plain words:** A race with the same track, distance and rules for everyone.
+
+**In this project:** `benchmark/run.py` runs all measurements. Its rules are in the
+[benchmark method](reports/benchmark-method.md).
+
+### Warm-up
+
+**Definition:** Runs before the measurement whose times are thrown away.
+
+**In plain words:** A runner warms up before the race.
+
+**In this project:** Java is slow at first, until its JIT compiler has done its work. All
+languages get the same warm-up.
+
+### Median and interquartile range
+
+**Definition:** The median is the middle value. The interquartile range holds the middle half of
+the values.
+
+**In plain words:** Line up all results by size. The median stands in the middle. The range shows
+how far the people around the middle stand apart.
+
+**In this project:** All times are given this way. One very slow run hardly affects them, while it
+would pull an average up.
+
+### Monotonic clock
+
+**Definition:** A clock that only moves forward.
+
+**In plain words:** A stopwatch, rather than a wall clock that someone may adjust.
+
+**In this project:** Every program uses one to time its training.
+
+### Peak memory
+
+**Definition:** The largest amount of memory a program used at any moment.
+
+**In plain words:** The size of table you need for the busiest moment of the meal.
+
+**In this project:** GNU `time` reports it for each program.
+
+### Scaled copies
+
+**Definition:** The same rows repeated to make a larger file.
+
+**In plain words:** Photocopying a form 1,000 times to test the speed of a clerk. It gives more
+work, not more information.
+
+**In this project:** The original 98 rows are repeated up to 1,000 times. The fitted model stays
+the same.
+
+### Confounding factor
+
+**Definition:** Something other than what you study that affects the result.
+
+**In plain words:** One runner is faster, but also had the wind behind them.
+
+**In this project:** C and Zig use different compilers, so C is also built with Clang, which is
+based on the same technology as Zig's compiler. That shows how much the compiler matters.
+
 ## Where to go next
 
 - [Algorithms](reports/algorithms.md) has the formulas behind sections 4 and 5.
 - [Architecture](reports/architecture.md) shows how the modules fit together.
+- [Language comparison](reports/language-comparison.md) shows what each language does well.
 - The [whitepaper](whitepaper.md) tells the whole story.

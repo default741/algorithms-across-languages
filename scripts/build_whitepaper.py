@@ -40,7 +40,7 @@ th, td { border-bottom: 1px solid #d5d5d5; padding: 4pt 6pt; text-align: left; }
 td { vertical-align: top; }
 th { border-bottom: 1.5px solid #555; }
 tr, pre, img { break-inside: avoid; }
-img { display: block; margin: 10pt auto 4pt; max-width: 100%; max-height: 82mm; }
+img { display: block; margin: 10pt auto 4pt; max-width: 100%; max-height: 76mm; }
 p:has(> img) { break-after: avoid; margin: 0; }
 code { font: 9pt Consolas, Menlo, monospace; background: #f3f3f3; padding: 0 2pt; }
 pre { background: #f3f3f3; padding: 7pt 9pt; tab-size: 4; }
@@ -61,7 +61,7 @@ def main() -> None:
     body = markdown.markdown(SOURCE.read_text(encoding="utf-8"), extensions=["extra", "sane_lists"])
     page = (
         f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
-        f"<title>v-regress: Linear Regression from Scratch in V</title>"
+        f"<title>One Algorithm, Ten Languages: Linear Regression from Scratch</title>"
         f'<base href="{DOCS.as_uri()}/">'
         f"<style>{STYLE}</style></head><body>{body}</body></html>"
     )

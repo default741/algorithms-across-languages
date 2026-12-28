@@ -1,0 +1,128 @@
+measure,unit,entry,rows,median,q1,q3,runs
+training time,ms,crystal,9800,26.0323,25.8702,26.2762,10
+training time,ms,ruby,98,20.9521,20.8282,21.0246,10
+training time,ms,zig,98,0.143823,0.142572,0.144156,10
+training time,ms,nim,98,0.206409,0.203061,0.210288,10
+training time,ms,ruby-yjit,9800,1394.66,1380.54,1400.79,10
+training time,ms,crystal,98,0.211742,0.210209,0.214396,10
+training time,ms,v-library,98,2.01252,1.99252,2.02608,10
+training time,ms,java,98000,158.789,156.52,161.384,10
+training time,ms,cpp,98000,189.221,187.524,190.011,10
+training time,ms,ruby,9800,2004.1,2002.08,2037.85,5
+training time,ms,c,98,0.120997,0.120456,0.121797,10
+training time,ms,crystal-v3,9800,25.777,25.6583,25.9083,10
+training time,ms,v-v3,9800,146.886,146.224,148.334,10
+training time,ms,odin,98,0.141458,0.140898,0.142201,10
+training time,ms,python,98000,11474.5,11402.2,11624.2,5
+training time,ms,cpp-clang,9800,16.0151,15.7434,16.0906,10
+training time,ms,v-direct,98000,188.979,188.024,193.95,10
+training time,ms,nim-v3,9800,20.8367,20.5463,20.8741,10
+training time,ms,nim,9800,22.2032,21.9663,22.5948,10
+training time,ms,ruby,98000,19934,19835.7,19959.6,5
+training time,ms,cpp,980,1.83883,1.81996,1.85425,10
+training time,ms,odin,980,1.57118,1.56116,1.5765,10
+training time,ms,cpp,9800,18.8074,18.6769,18.9761,10
+training time,ms,c,98000,163.406,161.637,165.074,10
+training time,ms,cpp-v3,9800,18.0007,17.9699,18.1083,10
+training time,ms,nim-danger,9800,23.3693,23.3232,23.7553,10
+training time,ms,java,980,1.43715,1.42102,1.44818,10
+training time,ms,nim,98000,225.187,222.396,226.031,10
+training time,ms,python,980,106.546,106.007,109.202,10
+training time,ms,cpp,98,0.1544,0.152539,0.155211,10
+training time,ms,v-direct,980,1.82967,1.81848,1.83912,10
+training time,ms,v-iterators,9800,298.103,282.106,301.436,10
+training time,ms,java,98,0.228424,0.129239,0.293173,10
+training time,ms,java-sse,9800,17.9377,17.8493,17.9974,10
+training time,ms,crystal,980,2.52773,2.50621,2.56393,10
+training time,ms,v,9800,144.652,144.285,146.107,10
+training time,ms,v-library,980,19.3452,19.1825,19.4345,10
+training time,ms,v-direct,9800,18.5901,18.5211,18.6757,10
+training time,ms,ruby,980,203.742,202.101,206.785,10
+training time,ms,ruby-yjit,980,141.211,140.537,144.344,10
+training time,ms,v-library,98000,1930.5,1916.54,1942.11,10
+training time,ms,c-v3,9800,15.0716,14.9482,15.1628,10
+training time,ms,python,9800,1093.84,1082.94,1097.3,10
+training time,ms,odin-unchecked,9800,16.1512,16.0972,16.2312,10
+training time,ms,crystal,98000,264.346,262.735,266.948,10
+training time,ms,zig-safe,9800,19.2906,19.2182,19.4727,10
+training time,ms,nim,980,2.20873,2.20412,2.23355,10
+training time,ms,c,980,1.49812,1.49241,1.52409,10
+training time,ms,ruby-yjit,98,14.5691,14.4618,14.6912,10
+training time,ms,c,9800,15.59,15.5142,15.7105,10
+training time,ms,zig,980,1.77008,1.74211,1.78622,10
+training time,ms,odin,98000,169.297,168.636,171.081,10
+training time,ms,odin-v3,9800,15.238,15.1166,15.4816,10
+training time,ms,zig,9800,18.3015,18.0398,18.4646,10
+training time,ms,ruby-yjit,98000,13977.6,13917.1,14305.9,5
+training time,ms,v-library,9800,189.897,188.898,191.455,10
+training time,ms,zig,98000,188.301,186.858,191.209,10
+training time,ms,v,980,14.0707,13.9788,14.2177,10
+training time,ms,v,98,1.39481,1.3876,1.41336,10
+training time,ms,v-unchecked,9800,133.873,133.283,137.086,10
+training time,ms,odin,9800,16.342,16.2664,16.6342,10
+training time,ms,java,9800,15.1916,15.0225,15.3225,10
+training time,ms,python,98,10.4423,10.4281,10.5231,10
+training time,ms,zig-v3,9800,18.2417,18.0559,18.363,10
+training time,ms,v,98000,1471.65,1456.26,1491.11,10
+training time,ms,v-direct,98,0.167989,0.166451,0.169155,10
+training time,ms,c-clang,9800,15.7799,15.6697,15.906,10
+total run time,s,v-library,98,0.0046707,0.00443044,0.00484541,20
+total run time,s,odin,98,0.00177148,0.00168158,0.00189857,20
+total run time,s,c,98,0.00178821,0.00166827,0.00187545,20
+total run time,s,python,98000,11.3854,11.3587,11.5396,5
+total run time,s,crystal,98000,0.287027,0.285081,0.289077,20
+total run time,s,v,98,0.00374679,0.00362459,0.00387104,20
+total run time,s,java,98,0.0612449,0.0583283,0.0638268,20
+total run time,s,v,98000,1.54536,1.53848,1.55163,20
+total run time,s,v-direct,98,0.00230367,0.00217702,0.00250581,20
+total run time,s,odin,98000,0.178972,0.177867,0.180724,20
+total run time,s,v-direct,98000,0.26543,0.263269,0.26735,20
+total run time,s,zig,98,0.00167418,0.00145858,0.00193021,20
+total run time,s,ruby,98000,20.1632,20.0494,20.2505,5
+total run time,s,crystal,98,0.00420349,0.00402246,0.00434218,20
+total run time,s,zig,98000,0.195714,0.194021,0.199224,20
+total run time,s,ruby,98,0.0575582,0.0569516,0.0584423,20
+total run time,s,nim,98,0.00193297,0.00182703,0.00207763,20
+total run time,s,nim,98000,0.241062,0.23804,0.244392,20
+total run time,s,java,98000,0.500453,0.495854,0.511294,20
+total run time,s,cpp,98,0.00243335,0.00231473,0.00259954,20
+total run time,s,ruby-yjit,98,0.05764,0.0569089,0.0588506,20
+total run time,s,python,98,0.0361749,0.0351501,0.0371103,20
+total run time,s,c,98000,0.177656,0.176169,0.179328,20
+total run time,s,ruby-yjit,98000,14.116,14.0886,14.137,5
+total run time,s,cpp,98000,0.199171,0.198368,0.200293,20
+total run time,s,v-library,98000,1.99425,1.9819,2.00544,20
+peak memory,KiB,nim,98000,12472,12280,12472,3
+peak memory,KiB,ruby-yjit,98,16624,16588,16676,3
+peak memory,KiB,ruby-yjit,98000,44648,44486,44680,3
+peak memory,KiB,v-direct,98,4240,4236,4262,3
+peak memory,KiB,nim,98,1976,1976,1976,3
+peak memory,KiB,c,98000,9076,9058,9088,3
+peak memory,KiB,v-library,98,4932,4898,4986,3
+peak memory,KiB,crystal,98000,14364,13994,14378,3
+peak memory,KiB,odin,98,2404,2372,2416,3
+peak memory,KiB,v-library,98000,30296,30262,30396,3
+peak memory,KiB,c,98,2280,2280,2290,3
+peak memory,KiB,v,98000,29524,29510,29552,3
+peak memory,KiB,odin,98000,8920,8914,8936,3
+peak memory,KiB,cpp,98000,11188,11170,11190,3
+peak memory,KiB,java,98000,120504,119898,120706,3
+peak memory,KiB,ruby,98000,44004,43876,44978,3
+peak memory,KiB,java,98,48536,48208,48746,3
+peak memory,KiB,v-direct,98000,29524,29452,29534,3
+peak memory,KiB,python,98,13928,13924,13960,3
+peak memory,KiB,python,98000,54404,54390,54426,3
+peak memory,KiB,crystal,98,3768,3746,3768,3
+peak memory,KiB,cpp,98,4600,4594,4622,3
+peak memory,KiB,zig,98,1928,1928,1960,3
+peak memory,KiB,zig,98000,9252,9252,9252,3
+peak memory,KiB,v,98,4144,4120,4194,3
+peak memory,KiB,ruby,98,15924,15886,15944,3
+clean build,s,java,,0.551327,0.54756,0.551741,5
+clean build,s,cpp,,5.653,5.64979,5.67766,5
+clean build,s,v,,19.5027,19.4888,19.6533,5
+clean build,s,c,,0.258317,0.255914,0.258369,5
+clean build,s,crystal,,8.70804,8.60651,8.73051,5
+clean build,s,nim,,1.78285,1.77964,1.78876,5
+clean build,s,zig,,12.6779,12.5997,12.8233,5
+clean build,s,odin,,3.12921,3.11625,3.14509,5

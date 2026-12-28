@@ -1,5 +1,9 @@
 # Algorithms
 
+All ten languages use the algorithm described here, with scaling switched on. The
+[specification](../../shared/SPEC.md) lists the exact steps. Links to code point to the original
+V library.
+
 ## The model
 
 For features *x₁ … xₖ* the prediction is
@@ -20,7 +24,8 @@ Each epoch computes them over all rows, then moves every coefficient a small ste
 against its derivative. The step size is the learning rate. The code is `train` and
 `calculate_gradients` in
 [linear_regression.v](../../src/linear_regression/linear_regression.v). One epoch takes
-time proportional to rows × features.
+time proportional to rows × features. The [results](results.md#training-time) agree: from
+980 rows up, ten times as many rows take about ten times as long in every language.
 
 In the original code the sum for *wⱼ* was not reset between features, so it also
 contained the sums for *w₁ … wⱼ₋₁*. A test now compares each derivative with a numerical

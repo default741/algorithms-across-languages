@@ -1,89 +1,108 @@
 # v-regress
 
-Linear regression in [V](https://vlang.io), written from scratch. It reads an Excel
-file, fits a model by gradient descent, and plots the result.
+**How does linear regression, written from scratch, fare in ten programming languages?**
+
+The same model is trained on the same data, with the same steps, in V, Zig, Nim, Crystal,
+Odin, C, C++, Java, Python and Ruby, using only standard libraries. All ten give identical
+results in every bit. Their speed differs by a factor of more than 100.
+
+![Training time by language](docs/images/language_training_time.svg)
+
+*Median time to train on 98,000 rows (scaled copies of the 98-row dataset), 500 epochs, one
+processor core.*
+
+The project began in autumn 2023 as a linear regression library in V, a team project for
+Advanced Software Paradigms (CSCI 6221), a graduate course at George Washington University.
+That library is still here, in `src`.
+
+## Main results
+
+| Language | Training, 98,000 rows | Whole run, 98 rows | Peak memory | Clean build | Code lines |
+|---|---:|---:|---:|---:|---:|
+| Java | 159 ms | 61.2 ms | 118 MiB | 0.55 s | 237 |
+| C | 163 ms | 1.8 ms | 8.9 MiB | 0.26 s | 342 |
+| Odin | 169 ms | 1.8 ms | 8.7 MiB | 3.1 s | 301 |
+| Zig | 188 ms | 1.7 ms | 9.0 MiB | 12.7 s | 217 |
+| C++ | 189 ms | 2.4 ms | 10.9 MiB | 5.7 s | 236 |
+| Nim | 225 ms | 1.9 ms | 12.2 MiB | 1.8 s | 151 |
+| Crystal | 264 ms | 4.2 ms | 14.0 MiB | 8.7 s | 185 |
+| V | 1,472 ms | 3.7 ms | 28.8 MiB | 19.5 s | 234 |
+| Python | 11,475 ms | 36.2 ms | 53.1 MiB | none | 178 |
+| Ruby | 19,934 ms | 57.6 ms | 43.0 MiB | none | 150 |
+
+Memory is for 98,000 rows. Measured on an AMD Ryzen 7 7745HX laptop with Ubuntu 26.04 under
+WSL2.
+
+- **Java, C and Odin train equally fast,** within 7% of each other.
+- **On the original 98 rows, speed hardly matters.** Every language finishes in under a tenth of
+  a second. Java, the fastest trainer, is then last, because it has to start up first.
+- **V was nine times slower than C,** although it uses the same C compiler. Its safe array access
+  hides the loop from the optimizer. V's documented attribute for skipping the checks brings it
+  to 189 ms, level with Zig and C++.
+- **Nim offers the best mix of short code and speed:** as short as Ruby, and 89 times faster.
+
+These results hold for this program, these versions and this laptop. The
+[language comparison](docs/reports/language-comparison.md) describes the strengths and
+weaknesses of each language.
+
+## How the comparison works
+
+All programs follow one [specification](shared/SPEC.md): scale the features, start from an
+estimate, run 500 steps of gradient descent, and convert the result back. The order of every
+addition is fixed. No timing is taken until a program's model matches the original V library.
+
+![Structure of the study](docs/images/study_architecture.svg)
+
+The [benchmark method](docs/reports/benchmark-method.md) explains the settings, the repetitions
+and the limits of the approach.
+
+## Setup
+
+The benchmark runs on Linux. It was tested on Ubuntu 26.04 under WSL2, on a 64-bit x86
+processor. Install the system packages, and then the pinned toolchains for V, Zig, Nim,
+Crystal, Odin and Ruby. They go into `~/v-regress-toolchains` and are checked against their
+published checksums:
+
+```bash
+git clone https://github.com/default741/v-regres.git
+cd v-regres
+sudo apt update
+sudo apt install -y build-essential clang pkg-config unzip libpcre2-dev libgc-dev \
+    libevent-dev zlib1g-dev libssl-dev libyaml-dev libffi-dev rustc openjdk-25-jdk-headless
+bash benchmark/install_toolchains.sh
+```
+
+The toolchains need about 2 GB of disk space, including the downloads.
+
+## How to run
+
+```bash
+python3 benchmark/check.py             # build and test all ten, and compare their results
+python3 benchmark/check.py zig ruby    # only some languages
+python3 benchmark/run.py               # the full benchmark, about 40 minutes
+```
+
+The benchmark writes `benchmark/results/raw.json`. Leave the computer alone while it runs. To
+turn the samples into [tables](docs/results/language-benchmark.md) and figures:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+python benchmark/report.py
+```
+
+Drawing the figures needs Chrome, Edge or Chromium.
+
+## The original V library
+
+`src` holds the V library and its command line program, which also read Excel files, print
+the data as a table and draw a plot. It runs on Windows and Linux.
 
 ![Regression plot for the one-feature sample data](docs/images/fit_one_feature.jpeg)
 
-It began in autumn 2023 as a team project for Advanced Software Paradigms (CSCI 6221),
-a graduate course at George Washington University. In 2026 it was restructured, tested,
-corrected and measured. The original code is kept under the tag `coursework-original`.
-
-## Problem and motivation
-
-V is a young compiled language with far fewer data tools than Python. The goal was to
-learn the language and its paradigms by building one useful model from start to finish,
-using only structs and functions: reading files, storing data in tables, training,
-scoring and plotting.
-
-It is a learning project, not a replacement for a full library. For broader needs in V,
-see the [V Scientific Library](https://github.com/vlang/vsl), which includes linear
-regression and many other models.
-
-## Features
-
-- Reads the first sheet of an `.xlsx` file and previews it as a table
-- Fits one or more features by batch gradient descent
-- Optional feature scaling, with results converted back to the original units
-- Reports the weights, bias and R²
-- Saves the plot as a JPEG and opens an interactive version in the browser
-- Small `DataFrame` and `Series` types with sum, mean, variance and covariance
-
-## Results
-
-Three features (size, bedrooms, bathrooms), 98 rows, 500 epochs:
-
-| Run | Weights | Bias | R² | RMSE |
-|---|---|---|---|---|
-| Original code | 9.900, 4387.197, 2520.224 | −5803.171 | 0.967 | not reported |
-| Current code, default settings | 9.900, 4387.199, 2520.231 | −5803.336 | 0.967 | $3,834 |
-| Current code, `--scale` | 9.924, −228.539, 179.895 | 13645.319 | 0.996 | $1,347 |
-| Exact least squares (NumPy) | 9.924, −228.539, 179.895 | 13645.319 | 0.996 | $1,347 |
-
-Without scaling, gradient descent barely moves from its starting estimate. With
-scaling it reaches the exact solution, even from zero:
-
-![Training error by epoch for three setups](docs/images/convergence.svg)
-
-R² and RMSE are measured on the training data. In 5-fold cross-validation the scaled
-model scores R² 0.995 and RMSE $1,428. The [evaluation report](docs/reports/testing-and-evaluation.md)
-has the details, and explains why these prices should not be read as real market data.
-
-## Architecture
-
-![Modules and data flow](docs/images/architecture.svg)
-
-`main` runs each step. The other modules do not know about it, and `utils` holds the
-shared arithmetic. Python is used only for plotting. See the
-[architecture report](docs/reports/architecture.md).
-
-## Installation
-
-You need:
-
-- **V 0.5.3** or later, from the [V releases](https://github.com/vlang/v/releases).
-  Unpack it and add its folder to your `PATH`.
-- **Python 3.11 or later**, only for plotting.
-- **Chrome, Edge or Chromium**, which Kaleido uses to save the plot.
-
-```shell
-git clone https://github.com/default741/v-regres.git
-cd v-regres
-python -m venv .venv
-```
-
-Activate the environment, then install the plotting packages:
-
-```shell
-.venv\Scripts\activate          # Windows
-source .venv/bin/activate       # Linux and macOS
-
-pip install -r requirements.txt
-```
-
-If the wrong Python is picked up, set `V_REGRESS_PYTHON` to the full path of the right one.
-
-## Usage
+You need [V 0.5.3](https://github.com/vlang/v/releases) or later. The plot also needs Python 3.11
+or later, the packages in `requirements.txt`, and Chrome, Edge or Chromium. On Linux, the copy of V
+installed above works too: `export PATH=~/v-regress-toolchains/v:$PATH`.
 
 Run the program from the `src` folder:
 
@@ -134,37 +153,22 @@ linear_regression.LinearRegression{
 }
 ```
 
-To use the modules in your own code:
-
-```v
-import linear_regression as lr
-import tabular
-
-fn main() {
-	mut x := tabular.DataFrame.data_frame([[1.0, 2.0, 3.0]], ['size'])
-	mut y := tabular.Series.series([3.0, 5.0, 7.0], 'price')
-
-	mut model := lr.LinearRegression.init_model(0.1, 500, false, 1)
-	model.standardize = true
-	model.fit_model(mut x, mut y)
-	println(model.predict(mut x).data) // [3.0, 5.0, 7.0]
-}
-```
+The original code trained poorly on data with several features. Adding feature scaling fixed
+this and cut the error (RMSE) from $3,834 to $1,347. The
+[evaluation](docs/reports/testing-and-evaluation.md) tells that story.
 
 ## Testing
 
-From the project folder, with the virtual environment active:
-
-```shell
-v test src
-pip install -r requirements-dev.txt
-pytest
-ruff check .
+```bash
+python3 benchmark/check.py    # the ten languages
+v test src                    # the original V library
+pytest                        # its plotting script
+ruff check .                  # Python style
 ```
 
-To reproduce the evaluation, check it against NumPy and redraw the figure:
+The last two need `requirements-dev.txt`. To reproduce the evaluation of the V library:
 
-```shell
+```bash
 v run src/evaluate
 python scripts/check_reference.py
 python scripts/make_figures.py
@@ -173,26 +177,21 @@ python scripts/make_figures.py
 ## Project structure
 
 ```text
-src/
-  main.v                command line program
-  linear_regression/    model, training, scoring, scaling
-  tabular/              DataFrame and Series
-  utils/                sum, mean, round, square root
-  visualize_table/      terminal table
-  read_xlsx_v/          Excel reader (third-party, adapted)
-  py_plot/, lr_plot.py  plotting: V side and Python side
-  evaluate/             produces the figures in the documents
-  data/                 sample data
-tests/                  Python tests (V tests sit next to the code)
-scripts/                NumPy check, figure, whitepaper PDF
-docs/                   whitepaper, reports, learning guide, results, coursework
+languages/    one folder per language, each with its tests
+shared/       specification, dataset as CSV, expected results
+benchmark/    toolchain installer, checker, benchmark, results
+src/          the original V library and its command line program
+tests/        tests of the V library's plotting script
+scripts/      data conversion, NumPy check, figures, whitepaper PDF
+docs/         whitepaper, reports, learning guide, results, coursework
 ```
 
 ## Limitations
 
-- Text in a data cell is read as 0 without a warning.
-- Only the first sheet is read, and it must be stored as `sheet1.xml`.
-- There is no regularization and no significance testing.
+- One laptop, one virtual machine and one kind of program were measured.
+- There is one version per language. An expert may find a faster one.
+- The larger datasets repeat the same 98 rows, and the prices are not real market data.
+- Libraries such as NumPy were ruled out. Real projects would use them.
 
 The [full list](docs/reports/limitations-and-future-work.md) includes future work.
 
@@ -205,14 +204,11 @@ The [full list](docs/reports/limitations-and-future-work.md) includes future wor
 
 ## Credits
 
-- **Team:** Abde Manaaf Ghadiali, Gehna Ahuja, Venkatesh Shanmugam and Vikra Krishnasamy.
-  In the Git history, Abde Manaaf wrote most of the code, Gehna wrote the table display
-  and part of the original README, and Vikra contributed to the README. Work done
-  outside Git is not visible there.
-- **Excel reader:** based on [fanlia/read_xlsx_v](https://github.com/fanlia/read_xlsx_v),
-  MIT licence.
-- **Data:** `housing_data.csv` matches a CC0 dataset on Kaggle. See the
-  [notices](THIRD_PARTY_NOTICES.md).
-- **AI assistance:** the 2026 revision of the code and documents was made with Claude.
+- **Original V project (2023):** Abde Manaaf Ghadiali, Gehna Ahuja, Venkatesh Shanmugam and Vikra
+  Krishnasamy.
+- **Excel reader:** based on [fanlia/read_xlsx_v](https://github.com/fanlia/read_xlsx_v), MIT
+  licence.
+- **Data:** the features match a CC0 dataset on Kaggle. See the [notices](THIRD_PARTY_NOTICES.md).
+- **AI assistance:** the 2026 revision and the language comparison were made with Claude.
 
 Released under the [MIT licence](LICENSE).
