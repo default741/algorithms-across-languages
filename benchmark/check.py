@@ -28,9 +28,10 @@ def check(study: Study, key: str) -> tuple[bool, str, dict]:
         data = tests / "input"
         workload.write_input(data, scale)
         start = expand(program.run, out, study.folder)
-        result = json.loads(run([*start, str(data), *study.arguments, "0", "1"], folder))
+        options = [*study.arguments, "0", "1"]  # no warm-up, one run
+        result = json.loads(run([*start, str(data), *options], folder))
         failed = subprocess.run(
-            [*start, "no_such_file"], cwd=folder, env=environment(), capture_output=True
+            [*start, "no_such_file", *options], cwd=folder, env=environment(), capture_output=True
         )
         if failed.returncode != 1 or failed.stdout or not failed.stderr:
             raise RuntimeError(f"a missing file gave exit status {failed.returncode}")

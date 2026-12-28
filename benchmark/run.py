@@ -147,11 +147,11 @@ class Benchmark:
             self.workload.write_input(path, scale)
         return path
 
-    def command(self, program: Program, scale: int) -> Command:
+    def command(self, program: Program, scale: int, warmup: int = 0, repeats: int = 1) -> Command:
         """Return the command that runs a program on the pinned processor."""
         start = expand(program.run, self.work / "bin" / program.key, self.source)
         pinned = ["taskset", "-c", str(CORE), *start]
-        return [*pinned, str(self.input(scale)), *self.study.arguments]
+        return [*pinned, str(self.input(scale)), *self.study.arguments, str(warmup), str(repeats)]
 
     def build(self, program: Program) -> float:
         """Build a program from nothing and return the time in seconds."""
@@ -166,7 +166,7 @@ class Benchmark:
 
     def timed_runs(self, program: Program, scale: int, warmup: int, repeats: int) -> dict:
         """Run a program and return its output, after checking the result."""
-        command = [*self.command(program, scale), str(warmup), str(repeats)]
+        command = self.command(program, scale, warmup, repeats)
         result = json.loads(run(command, self.folder(program)))
         if self.workload.difference(result, scale) > self.study.tolerance:
             raise RuntimeError(f"{program.name}: the result at {scale} does not agree")
