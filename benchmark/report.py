@@ -9,6 +9,7 @@ Usage: python benchmark/report.py STUDY
 import csv
 import json
 import math
+import re
 import statistics
 import sys
 
@@ -314,7 +315,9 @@ All {len(results)} programs measured at {study.sizes[smallest]} gave
     def write(self) -> None:
         """Write all tables and figures."""
         path = self.study.folder / "results" / "tables.md"
-        path.write_text(self.page(), encoding="utf-8", newline="\n")
+        # Optional parts leave extra blank lines behind.
+        page = re.sub(r"\n{3,}", "\n\n", self.page())
+        path.write_text(page, encoding="utf-8", newline="\n")
         self.write_summary()
         programs, size = [*self.main, *self.extra], self.study.sizes[self.largest]
         times = {program.key: self.timed(program, self.largest)[0] for program in programs}
