@@ -1,124 +1,218 @@
-# V-Regress 
-## Linear Regression with Gradient Descent
+# v-regress
 
-V-Regress is combination of modules that reads machine learning data from an Excel file, perform linear regression on the data, and visualize/plot the results.
+Linear regression in [V](https://vlang.io), written from scratch. It reads an Excel
+file, fits a model by gradient descent, and plots the result.
 
-## Pre-requistes
+![Regression plot for the one-feature sample data](docs/images/fit_one_feature.jpeg)
 
-<li> This is done on V programming language, so we recommend to install that from https://github.com/vlang/v </li>
-<li> Clone the V-Regress repo </li>
+It began in autumn 2023 as a team project for Advanced Software Paradigms (CSCI 6221),
+a graduate course at George Washington University. In 2026 it was restructured, tested,
+corrected and measured. The original code is kept under the tag `coursework-original`.
 
-## Modules
+## Problem and motivation
 
-To run this code, you will need to have the following prerequisites installed:
+V is a young compiled language with far fewer data tools than Python. The goal was to
+learn the language and its paradigms by building one useful model from start to finish,
+using only structs and functions: reading files, storing data in tables, training,
+scoring and plotting.
 
-* [read_xlsx_v](https://github.com/default741/CSCI_6221_V/blob/main/src/read_xlsx_v.v) : Reads Excel file and returns data in the form of lists of lists. 
-* [xml](https://github.com/default741/CSCI_6221_V/blob/main/src/xml.v) : Helper module for read_xlsx_v module. 
-* [visualize_table](https://github.com/default741/CSCI_6221_V/blob/main/src/visualize_table.v) : As read_xlsx_v module returns the data in lists of lists format, this module helps in preinting the entire data or few rows in the tabular format in terminal.
-* [linear_regression](https://github.com/default741/CSCI_6221_V/blob/main/src/linear_regression.v) : Has function which perform initialization and training of model with all the features and one target variable, and also consists predict function that can be used for prediction on future/test data. 
-* [tabular](https://github.com/default741/CSCI_6221_V/blob/main/src/tabular.v) : Its a helper module for linear regression consists various functions like variance, covariance that are used for initializing the weights. 
-* [utils](https://github.com/default741/CSCI_6221_V/blob/main/src/utils.v) : This is also a helper module, it has functiions like list_sum, list_mean, round, sqrt which help in basic calculations. 
-* [py_plot](https://github.com/default741/CSCI_6221_V/blob/main/src/py_plot.v) : This module executes the python script which plots our regression line with actual data( one feature and one target) by passing the necessary information like weights, slop, intercept, data and other things.
-* [lr_plot](https://github.com/default741/CSCI_6221_V/blob/main/src/lr_plot.py) : This is the python scripts which plots the grapgh with one feature data, one target data and regression line.
+It is a learning project, not a replacement for a full library. For broader needs in V,
+see the [V Scientific Library](https://github.com/vlang/vsl), which includes linear
+regression and many other models.
+
+## Features
+
+- Reads the first sheet of an `.xlsx` file and previews it as a table
+- Fits one or more features by batch gradient descent
+- Optional feature scaling, with results converted back to the original units
+- Reports the weights, bias and R²
+- Saves the plot as a JPEG and opens an interactive version in the browser
+- Small `DataFrame` and `Series` types with sum, mean, variance and covariance
+
+## Results
+
+Three features (size, bedrooms, bathrooms), 98 rows, 500 epochs:
+
+| Run | Weights | Bias | R² | RMSE |
+|---|---|---|---|---|
+| Original code | 9.900, 4387.197, 2520.224 | −5803.171 | 0.967 | not reported |
+| Current code, default settings | 9.900, 4387.199, 2520.231 | −5803.336 | 0.967 | $3,834 |
+| Current code, `--scale` | 9.924, −228.539, 179.895 | 13645.319 | 0.996 | $1,347 |
+| Exact least squares (NumPy) | 9.924, −228.539, 179.895 | 13645.319 | 0.996 | $1,347 |
+
+Without scaling, gradient descent barely moves from its starting estimate. With
+scaling it reaches the exact solution, even from zero:
+
+![Training error by epoch for three setups](docs/images/convergence.svg)
+
+R² and RMSE are measured on the training data. In 5-fold cross-validation the scaled
+model scores R² 0.995 and RMSE $1,428. The [evaluation report](docs/reports/testing-and-evaluation.md)
+has the details, and explains why these prices should not be read as real market data.
+
+## Architecture
+
+![Modules and data flow](docs/images/architecture.svg)
+
+`main` runs each step. The other modules do not know about it, and `utils` holds the
+shared arithmetic. Python is used only for plotting. See the
+[architecture report](docs/reports/architecture.md).
+
+## Installation
+
+You need:
+
+- **V 0.5.3** or later, from the [V releases](https://github.com/vlang/v/releases).
+  Unpack it and add its folder to your `PATH`.
+- **Python 3.11 or later**, only for plotting.
+- **Chrome, Edge or Chromium**, which Kaleido uses to save the plot.
+
+```shell
+git clone https://github.com/default741/v-regres.git
+cd v-regres
+python -m venv .venv
+```
+
+Activate the environment, then install the plotting packages:
+
+```shell
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # Linux and macOS
+
+pip install -r requirements.txt
+```
+
+If the wrong Python is picked up, set `V_REGRESS_PYTHON` to the full path of the right one.
 
 ## Usage
 
-To run the code, follow these steps:
+Run the program from the `src` folder:
 
-1. Install the required prerequisites.
-2. Save the code as main.v.
-3. Open a terminal window and navigate to the directory where you saved the code.
-4. Run the following command:
-   ```
-   v run .
-   ```
-   The above code will automatically search the **main.v** file and execute the **main()** function present in it.
-
-
-## Example Usage
-
-To run the code with the provided test data and main.v, follow these steps:
-
-### Simple Linear Regression
-
-1. Download the test data file test_data.xlsx and place it in a directory named data.
-2. Make the required changes in the main.v file like changing the data path in main().
-3. Run the following command:
-```
-v run .
+```shell
+cd src
+v run .                                  # three features, original settings
+v run . --scale                          # three features, scaled: the best fit
+v run . --data data/test_data.xlsx       # one feature
+v run . --data my_file.xlsx --scale      # your own data
+v run . --scale --no-plot                # no Python needed
 ```
 
-### Multi-Feature Linear Regression
+Your file needs a header row, numbers in every other cell, and the target in the last
+column. The plot is saved to `images/plot_image.jpeg` in the current folder.
 
-1. Download the test data file test_data_mv.xlsx and place it in a directory named data.
-2. Make the required changes in the main.v file like changing the data path in main().
-3. Run the following command:
-```
-v run .
-```
+| Option | Meaning | Default |
+|---|---|---|
+| `--data`, `-d` | Excel file | `data/test_data_mv.xlsx` |
+| `--epochs`, `-e` | Number of training steps | 500 |
+| `--learning-rate`, `-l` | Step size | 0.00000001, or 0.1 with `--scale` |
+| `--scale`, `-s` | Scale the features before training | off |
+| `--zero-init`, `-z` | Start from zero instead of an estimate | off |
+| `--no-show` | Save the plot without opening the browser | off |
+| `--no-plot` | Skip the plot | off |
 
-## Additionall Notes
+Part of the output of `v run . --scale --no-plot`:
 
-Explanation of the Code
-The code consists of two main modules: main and read_ml_data. The main module is the entry point for the program and performs the following tasks:
-
-Reads machine learning data from an Excel file using the read_ml_data module.
-Initializes a linear regression model using the linear_regression module.
-Verilog
-// Initialize a linear regression model
-mut model := lr.LinearRegression.init_model(learning_rate, epochs, zero_weight_bias, num_of_features)
-Use code with caution. Learn more
-Trains the linear regression model using the input data.
-Verilog
-// Fit the model using the input data
-model = model.fit_model(mut x, mut y)
-Use code with caution. Learn more
-Prints the trained model parameters.
-Verilog
-// Print the trained model parameters
-println(model)
-println('')
-Use code with caution. Learn more
-Prepares data for plotting using the py_plot module.
-Verilog
-// Prepare data for plotting
-mut plot_data := py_plot.PlotGraph {
-    slope: model.weights.data[0],
-    intercept: model.bias,
-    feature_data: x.data[0].data,
-    target_data: y.data,
-  }
-Use code with caution. Learn more
-Plots the graph using the PyPlot module.
-Verilog
-// Plot the graph using the PyPlot module
-py_plot.plot_graph(mut plot_data)
-Use code with caution. Learn more
-The read_ml_data module reads machine learning data from an Excel file and returns a tuple containing a DataFrame representing feature data and a Series representing target data.
-
-Output
-The code will output the trained model parameters and a plot of the data points and the regression line.
-
-Additional Notes
-The code is written in Vlang, a high-performance, statically typed programming language.
-The code uses the tabular module to work with tabular data.
-The code uses the read_xlsx_v module to parse Excel files.
-The code uses the visualize_table module to visualize tabular data.
-The code uses the linear_regression module to perform linear regression.
-The code uses the py_plot module to plot graphs.
-Example Trained Model Parameters
-Here is an example of the output of the trained model parameters:
-
-inear_regression.LinearRegression{
-  weights: tabular.Series{
-    data: [9.914]
-    shape: [1, 1]
-    series_name: 'initial_weights'
-  }
-  bias: 3699.686
-  learning_rate: 1.e-08
-  iterations: 500
-  zero_weight_bias: false
-  num_features: 1
-  r_square: 0.974
+```text
++-----------------+----------------+-----------------+---------------------+
+| house_size_sqft | no_of_bedrooms | no_of_bathrooms | house_price_dollars |
++-----------------+----------------+-----------------+---------------------+
+|            7420 |              4 |               2 |               87930 |
+|            8960 |              4 |               4 |              103247 |
+...
+linear_regression.LinearRegression{
+    weights: tabular.Series{
+        data: [9.924387664833544, -228.53901115066864, 179.89452579813727]
+        shape: [3, 1]
+        series_name: 'initial_weights'
+    }
+    bias: 13645.318609406651
+    learning_rate: 0.1
+    iterations: 500
+    zero_weight_bias: false
+    num_features: 3
+    r_square: 0.996
+    standardize: true
 }
+```
+
+To use the modules in your own code:
+
+```v
+import linear_regression as lr
+import tabular
+
+fn main() {
+	mut x := tabular.DataFrame.data_frame([[1.0, 2.0, 3.0]], ['size'])
+	mut y := tabular.Series.series([3.0, 5.0, 7.0], 'price')
+
+	mut model := lr.LinearRegression.init_model(0.1, 500, false, 1)
+	model.standardize = true
+	model.fit_model(mut x, mut y)
+	println(model.predict(mut x).data) // [3.0, 5.0, 7.0]
+}
+```
+
+## Testing
+
+From the project folder, with the virtual environment active:
+
+```shell
+v test src
+pip install -r requirements-dev.txt
+pytest
+ruff check .
+```
+
+To reproduce the evaluation, check it against NumPy and redraw the figure:
+
+```shell
+v run src/evaluate
+python scripts/check_reference.py
+python scripts/make_figures.py
+```
+
+## Project structure
+
+```text
+src/
+  main.v                command line program
+  linear_regression/    model, training, scoring, scaling
+  tabular/              DataFrame and Series
+  utils/                sum, mean, round, square root
+  visualize_table/      terminal table
+  read_xlsx_v/          Excel reader (third-party, adapted)
+  py_plot/, lr_plot.py  plotting: V side and Python side
+  evaluate/             produces the figures in the documents
+  data/                 sample data
+tests/                  Python tests (V tests sit next to the code)
+scripts/                NumPy check, figure, whitepaper PDF
+docs/                   whitepaper, reports, learning guide, results, coursework
+```
+
+## Limitations
+
+- Text in a data cell is read as 0 without a warning.
+- Only the first sheet is read, and it must be stored as `sheet1.xml`.
+- There is no regularization and no significance testing.
+
+The [full list](docs/reports/limitations-and-future-work.md) includes future work.
+
+## Documents
+
+- [Whitepaper](docs/whitepaper.md) ([PDF](docs/whitepaper.pdf))
+- [Reports](docs/reports/README.md)
+- [Learning guide](docs/learning-guide.md)
+- [Original coursework](docs/coursework/README.md)
+
+## Credits
+
+- **Team:** Abde Manaaf Ghadiali, Gehna Ahuja, Venkatesh Shanmugam and Vikra Krishnasamy.
+  In the Git history, Abde Manaaf wrote most of the code, Gehna wrote the table display
+  and part of the original README, and Vikra contributed to the README. Work done
+  outside Git is not visible there.
+- **Excel reader:** based on [fanlia/read_xlsx_v](https://github.com/fanlia/read_xlsx_v),
+  MIT licence.
+- **Data:** `housing_data.csv` matches a CC0 dataset on Kaggle. See the
+  [notices](THIRD_PARTY_NOTICES.md).
+- **AI assistance:** the 2026 revision of the code and documents was made with Claude.
+
+Released under the [MIT licence](LICENSE).
