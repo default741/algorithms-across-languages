@@ -1,4 +1,4 @@
--r requirements.txt
+-r studies/linear-regression/v-regress/requirements.txt
 markdown==3.*
 numpy==2.*
 openpyxl==3.*

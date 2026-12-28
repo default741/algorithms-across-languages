@@ -1,0 +1,73 @@
+# The languages that studies can use: how they run and how to find them.
+#
+# How to build a particular program is described in the study.toml of its study.
+# To add a language, see docs/adding-a-language.md.
+
+# Processor target for languages that are compiled in advance.
+cpu = "x86-64-v2"
+
+[c]
+name = "C"
+kind = "compiled"
+version = ["gcc", "--version"]
+comment = "//"
+
+[cpp]
+name = "C++"
+kind = "compiled"
+version = ["g++", "--version"]
+comment = "//"
+
+[v]
+name = "V"
+kind = "compiled"
+version = ["v", "version"]
+comment = "//"
+path = "v" # inside the toolchain folder
+
+[zig]
+name = "Zig"
+kind = "compiled"
+version = ["zig", "version"]
+comment = "//"
+path = "zig" # inside the toolchain folder
+
+[nim]
+name = "Nim"
+kind = "compiled"
+version = ["nim", "--version"]
+comment = "#"
+path = "nim/bin" # inside the toolchain folder
+
+[crystal]
+name = "Crystal"
+kind = "compiled"
+version = ["crystal", "--version"]
+comment = "#"
+path = "crystal/bin" # inside the toolchain folder
+
+[odin]
+name = "Odin"
+kind = "compiled"
+version = ["odin", "version"]
+comment = "//"
+path = "odin" # inside the toolchain folder
+
+[java]
+name = "Java"
+kind = "jit"
+version = ["java", "--version"]
+comment = "//"
+
+[python]
+name = "Python"
+kind = "interpreted"
+version = ["python3", "--version"]
+comment = "#"
+
+[ruby]
+name = "Ruby"
+kind = "interpreted"
+version = ["ruby", "--version"]
+comment = "#"
+path = "ruby/bin" # inside the toolchain folder

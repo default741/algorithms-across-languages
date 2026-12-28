@@ -1,5 +1,0 @@
-- Collaborated in a four-person graduate team to build a linear regression tool from scratch in V, a compiled language with few data tools, using only structs and functions.
-- Designed batch gradient descent for one or more features, adding feature scaling that cut the condition number of the sample problem from 2 billion to 2.1.
-- Implemented modular V code for tabular data, training and R² scoring, integrating an open-source Excel reader and a Python Plotly script through JSON.
-- Validated results with 39 V tests, 7 pytest cases, five-fold cross-validation and a NumPy reference, matching least-squares coefficients to within one part in ten million.
-- Fixed eight defects and enabled scaled training, cutting RMSE by 65% (from $3,834 to $1,347) and raising R² from 0.967 to 0.996 on 98 sample rows.

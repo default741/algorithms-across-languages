@@ -1,0 +1,76 @@
+--- a/regression/regression.v
++++ b/regression/regression.v
+@@ -72,8 +72,8 @@ fn Scaled.from(data Dataset) Scaled {
+ 			deviation = 1
+ 		}
+ 		mut column := []f64{len: x.len}
+-		for i in 0 .. x.len {
+-			column[i] = (x[i] - m) / deviation
++		for i, value in x {
++			column[i] = (value - m) / deviation
+ 		}
+ 		scaled.columns << column
+ 		scaled.means << m
+@@ -98,9 +98,6 @@ fn Model.initial(scaled Scaled, target []f64) Model {
+ 	return model
+ }
+ 
+-// train_epoch runs one step of gradient descent. The loops use an index, as the
+-// original library does: in V 0.5.3, `for i, value in array` calls a function for
+-// every element and is slower (see docs/reports/results.md).
+ fn (mut model Model) train_epoch(scaled Scaled, target []f64, rate f64, mut predictions []f64, mut residuals []f64) {
+ 	n := target.len
+ 	for i in 0 .. n {
+@@ -108,31 +105,31 @@ fn (mut model Model) train_epoch(scaled Scaled, target []f64, rate f64, mut pred
+ 	}
+ 	for j, column in scaled.columns {
+ 		weight := model.weights[j]
+-		for i in 0 .. n {
+-			predictions[i] += column[i] * weight
++		for i, z in column {
++			predictions[i] += z * weight
+ 		}
+ 	}
+-	for i in 0 .. n {
+-		residuals[i] = target[i] - predictions[i]
++	for i, y in target {
++		residuals[i] = y - predictions[i]
+ 	}
+ 	for j, column in scaled.columns {
+ 		mut total := 0.0
+-		for i in 0 .. n {
+-			total += column[i] * residuals[i]
++		for i, z in column {
++			total += z * residuals[i]
+ 		}
+ 		model.weights[j] -= rate * (-2 * total / n)
+ 	}
+ 	mut total := 0.0
+-	for i in 0 .. n {
+-		total += residuals[i]
++	for residual in residuals {
++		total += residual
+ 	}
+ 	model.bias -= rate * (-2 * total / n)
+ }
+ 
+ fn mean(values []f64) f64 {
+ 	mut total := 0.0
+-	for i in 0 .. values.len {
+-		total += values[i]
++	for value in values {
++		total += value
+ 	}
+ 	return total / values.len
+ }
+@@ -140,8 +137,8 @@ fn mean(values []f64) f64 {
+ // covariance is the population covariance. With x equal to y it is the variance.
+ fn covariance(x []f64, mean_x f64, y []f64, mean_y f64) f64 {
+ 	mut total := 0.0
+-	for i in 0 .. x.len {
+-		total += (x[i] - mean_x) * (y[i] - mean_y)
++	for i, value in x {
++		total += (value - mean_x) * (y[i] - mean_y)
+ 	}
+ 	return total / x.len
+ }

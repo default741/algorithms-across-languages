@@ -2,9 +2,9 @@
 
 ## read_xlsx_v
 
-`src/read_xlsx_v/read_xlsx_v.v` and `src/read_xlsx_v/xml.v` are based on
+`studies/linear-regression/v-regress/src/read_xlsx_v/read_xlsx_v.v` and `studies/linear-regression/v-regress/src/read_xlsx_v/xml.v` are based on
 [fanlia/read_xlsx_v](https://github.com/fanlia/read_xlsx_v), commit `10be4a0`.
-The first test case in `src/read_xlsx_v/read_xlsx_v_test.v` also comes from there.
+The first test case in `studies/linear-regression/v-regress/src/read_xlsx_v/read_xlsx_v_test.v` also comes from there.
 
 This project changed the comments and formatting, merged the branches for built-in
 date formats (so these dates now always include a time), adapted the ZIP handling to
@@ -36,11 +36,11 @@ SOFTWARE.
 
 ## Data
 
-`src/data/housing_data.csv` appears to be the
+`studies/linear-regression/v-regress/src/data/housing_data.csv` appears to be the
 [Housing Prices Dataset](https://www.kaggle.com/datasets/yasserh/housing-prices-dataset)
 from Kaggle, which is listed there as CC0 (public domain). The team did not record
 where the file came from, so this is a match by content, not a confirmed source.
 
-The three features in `src/data/test_data_mv.xlsx` are the first 98 rows of that
+The three features in `studies/linear-regression/v-regress/src/data/test_data_mv.xlsx` are the first 98 rows of that
 file. Its prices differ from the source, and how they were made was not recorded.
-The origin of `src/data/test_data.xlsx` was not recorded either.
+The origin of `studies/linear-regression/v-regress/src/data/test_data.xlsx` was not recorded either.

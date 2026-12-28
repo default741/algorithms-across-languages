@@ -1,0 +1,5 @@
+- Extended a graduate V project into a study asking how linear regression, written from scratch, fares in ten languages, including C, C++, Java, Python, Zig and V.
+- Defined one shared specification (same data, operation order, 64-bit arithmetic, standard libraries only) so that differences in speed cannot come from different arithmetic.
+- Built and tested ten implementations of scaled gradient descent whose weights, bias, RMSE and R² are identical in every bit across four data sizes.
+- Automated repeated, randomized benchmarks in Python of training time, memory, build time and code size, reporting medians and interquartile ranges for 67 program-and-size combinations.
+- Found Java, C and Odin level, Python 70 times slower than C, and traced V's ninefold slowdown to array access, cutting its training time by 87%.
