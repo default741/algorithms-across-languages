@@ -8,7 +8,7 @@
 <text x="105.0" y="158" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">housing.csv</text>
 <text x="105.0" y="178" text-anchor="middle" font-size="12" fill="#555">98 rows, repeated</text>
 <rect x="20" y="230" width="170" height="64" rx="8" fill="#fdeee5" stroke="#f47230" stroke-width="1.5"/>
-<text x="105.0" y="258" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">V library (src)</text>
+<text x="105.0" y="258" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">V library (v-regress)</text>
 <text x="105.0" y="278" text-anchor="middle" font-size="12" fill="#555">expected results</text>
 <rect x="250" y="30" width="280" height="264" rx="8" fill="#e6f0fd" stroke="#257de0" stroke-width="1.5"/>
 <text x="390.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">Ten implementations</text>

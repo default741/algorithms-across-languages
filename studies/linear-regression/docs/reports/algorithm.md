@@ -1,4 +1,4 @@
-# Algorithms
+# Algorithm
 
 All ten languages use the algorithm described here, with scaling switched on. The
 [specification](../../shared/SPEC.md) lists the exact steps. Links to code point to the original
@@ -23,7 +23,7 @@ The partial derivatives of the MSE are
 Each epoch computes them over all rows, then moves every coefficient a small step
 against its derivative. The step size is the learning rate. The code is `train` and
 `calculate_gradients` in
-[linear_regression.v](../../src/linear_regression/linear_regression.v). One epoch takes
+[linear_regression.v](../../v-regress/src/linear_regression/linear_regression.v). One epoch takes
 time proportional to rows × features. The [results](results.md#training-time) agree: from
 980 rows up, ten times as many rows take about ten times as long in every language.
 
@@ -71,7 +71,7 @@ Training runs on *z* with a learning rate of 0.1. The result is then converted b
 
 > wⱼ = wⱼ(scaled) / sdⱼ  and  b = b(scaled) − Σ wⱼ · meanⱼ
 
-The measured effect is in [testing and evaluation](testing-and-evaluation.md).
+The measured effect is in [testing and evaluation](../../v-regress/docs/evaluation.md).
 
 ## R²
 

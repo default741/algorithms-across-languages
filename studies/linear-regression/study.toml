@@ -1,0 +1,263 @@
+# Linear regression, as the shared benchmark tools see it.
+# The format is explained in docs/adding-a-study.md.
+
+title = "Linear regression"
+timed = "Training time"        # what the programs time
+note = "500 epochs, three features."
+arguments = ["500", "0.1"]      # epochs and learning rate
+executable = "regress"
+time_field = "train_ns"         # field of the output with the times
+result_fields = ["weights", "bias", "rmse", "r2"]
+tolerance = 1e-9                # largest relative difference from the expected result
+baseline = "c"                  # other languages are compared with this one
+side_scale = 100                # the only size for compiler, checks and cpu variants
+whole_run_scales = [1, 1000]    # sizes for total run time and peak memory
+
+# The larger inputs repeat the rows of the original data.
+[[size]]
+scale = 1
+label = "98 rows"
+
+[[size]]
+scale = 10
+label = "980 rows"
+
+[[size]]
+scale = 100
+label = "9,800 rows"
+
+[[size]]
+scale = 1000
+label = "98,000 rows"
+
+# The usual warm-up is planned from the first run. In Java that one is slow, because
+# nothing is compiled yet, so the smallest size gets too few warm-up runs.
+[[long_warmup]]
+program = "java"
+scale = 1
+runs = 5000
+
+# Commands run from the program's folder. {out} is the build folder, which is emptied
+# before a build, {cpu} is the processor target and {study} is the study's folder.
+
+[programs.c]
+build = [["gcc", "-std=c17", "-D_POSIX_C_SOURCE=200809L", "-O3", "-march={cpu}", "-Wall", "-Wextra", "-o", "{out}/regress", "src/main.c", "src/dataset.c", "src/regression.c", "-lm"]]
+run = ["{out}/regress"]
+test = [
+    ["gcc", "-std=c17", "-D_POSIX_C_SOURCE=200809L", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-fsanitize=address,undefined", "-o", "{out}/tests", "tests/test_regression.c", "src/dataset.c", "src/regression.c", "-lm"],
+    ["{out}/tests"],
+]
+sources = ["src/*.c", "src/*.h"]
+tests = ["tests/*.c"]
+
+[programs.cpp]
+build = [["g++", "-std=c++23", "-O3", "-march={cpu}", "-Wall", "-Wextra", "-o", "{out}/regress", "src/main.cpp", "src/dataset.cpp", "src/regression.cpp"]]
+run = ["{out}/regress"]
+test = [
+    ["g++", "-std=c++23", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-fsanitize=address,undefined", "-o", "{out}/tests", "tests/test_regression.cpp", "src/dataset.cpp", "src/regression.cpp"],
+    ["{out}/tests"],
+]
+sources = ["src/*.cpp", "src/*.hpp"]
+tests = ["tests/*.cpp"]
+
+[programs.v]
+build = [["v", "-prod", "-cc", "gcc", "-cflags", "-march={cpu}", "-o", "{out}/regress", "."]]
+run = ["{out}/regress"]
+test = [["v", "-cc", "gcc", "test", "."]]
+sources = ["*.v", "regression/regression.v", "regression/dataset.v"]
+tests = ["regression/*_test.v"]
+
+[programs.zig]
+build = [["zig", "build-exe", "src/main.zig", "-O", "ReleaseFast", "-mcpu", "x86_64_v2", "--cache-dir", "{out}/cache", "--global-cache-dir", "{out}/cache", "-femit-bin={out}/regress"]]
+run = ["{out}/regress"]
+test = [["zig", "test", "src/main.zig", "--cache-dir", "{out}/cache", "--global-cache-dir", "{out}/cache"]]
+sources = ["src/*.zig"]
+tests = []
+
+[programs.nim]
+build = [["nim", "c", "-d:release", "--cc:gcc", "--passC:-march={cpu}", "--hints:off", "--nimcache:{out}/cache", "-o:{out}/regress", "src/main.nim"]]
+run = ["{out}/regress"]
+test = [["nim", "c", "-r", "--cc:gcc", "--hints:off", "--nimcache:{out}/cache", "-o:{out}/tests", "tests/test_regression.nim"]]
+sources = ["src/*.nim"]
+tests = ["tests/*.nim"]
+
+[programs.crystal]
+build = [["crystal", "build", "--release", "--no-debug", "--mcpu={cpu}", "-o", "{out}/regress", "src/main.cr"]]
+run = ["{out}/regress"]
+test = [["crystal", "spec"]]
+sources = ["src/*.cr"]
+tests = ["spec/*.cr"]
+
+[programs.odin]
+build = [["odin", "build", ".", "-o:speed", "-microarch:{cpu}", "-out:{out}/regress"]]
+run = ["{out}/regress"]
+test = [["odin", "test", "tests", "-out:{out}/tests"]]
+sources = ["main.odin", "regression/*.odin"]
+tests = ["tests/*.odin"]
+
+[programs.java]
+build = [["javac", "-Xlint:all", "-Werror", "-d", "{out}", "src/regress/Dataset.java", "src/regress/Model.java", "src/regress/Main.java"]]
+run = ["java", "-cp", "{out}", "regress.Main"]
+test = [
+    ["javac", "-Xlint:all", "-Werror", "-d", "{out}", "src/regress/Dataset.java", "src/regress/Model.java", "src/regress/Main.java", "test/regress/RegressTest.java"],
+    ["java", "-cp", "{out}", "regress.RegressTest"],
+]
+sources = ["src/regress/*.java"]
+tests = ["test/regress/*.java"]
+
+[programs.python]
+build = []
+run = ["python3", "-m", "regress"]
+test = [["python3", "-m", "unittest"]]
+sources = ["regress/*.py"]
+tests = ["tests/*.py"]
+
+[programs.ruby]
+build = []
+run = ["ruby", "bin/regress"]
+test = [["ruby", "test/test_regress.rb"]]
+sources = ["bin/regress", "lib/*.rb", "lib/regress/*.rb"]
+tests = ["test/*.rb"]
+
+# Extra measurements. Each one replaces some settings of a program above.
+# Groups: "extra" is measured like the main ten; the others only at one size.
+
+[[variant]]
+key = "ruby-yjit"
+kind = "jit"
+language = "ruby"
+name = "Ruby with YJIT"
+group = "extra"
+run = ["ruby", "--yjit", "bin/regress"]
+
+[[variant]]
+key = "v-library"
+language = "v"
+name = "V, original library"
+group = "extra"
+folder = "variants/v_library"
+build = [["v", "-prod", "-cc", "gcc", "-cflags", "-march={cpu}", "-path", "{study}/v-regress/src|@vlib|@vmodules", "-o", "{out}/regress", "."]]
+
+# V's documented way to skip bounds checks in chosen functions, applied to all of them.
+[[variant]]
+key = "v-direct"
+language = "v"
+name = "V, direct array access"
+group = "extra"
+build = [
+    ["cp", "-r", ".", "{out}/source"],
+    ["sed", "-i", "-E", "s/^((pub )?fn )/@[direct_array_access]\\n\\1/", "{out}/source/regression/regression.v"],
+    ["v", "-prod", "-cc", "gcc", "-cflags", "-march={cpu}", "-o", "{out}/regress", "{out}/source"],
+]
+
+[[variant]]
+key = "c-clang"
+language = "c"
+name = "C with Clang"
+group = "compiler"
+build = [["clang", "-std=c17", "-D_POSIX_C_SOURCE=200809L", "-O3", "-march={cpu}", "-ffp-contract=off", "-o", "{out}/regress", "src/main.c", "src/dataset.c", "src/regression.c", "-lm"]]
+
+[[variant]]
+key = "cpp-clang"
+language = "cpp"
+name = "C++ with Clang"
+group = "compiler"
+build = [["clang++", "-std=c++23", "-O3", "-march={cpu}", "-ffp-contract=off", "-o", "{out}/regress", "src/main.cpp", "src/dataset.cpp", "src/regression.cpp"]]
+
+[[variant]]
+key = "zig-safe"
+language = "zig"
+name = "Zig, checks on"
+group = "checks"
+build = [["zig", "build-exe", "src/main.zig", "-O", "ReleaseSafe", "-mcpu", "x86_64_v2", "--cache-dir", "{out}/cache", "--global-cache-dir", "{out}/cache", "-femit-bin={out}/regress"]]
+
+[[variant]]
+key = "nim-danger"
+language = "nim"
+name = "Nim, checks off"
+group = "checks"
+build = [["nim", "c", "-d:danger", "--cc:gcc", "--passC:-march={cpu}", "--hints:off", "--nimcache:{out}/cache", "-o:{out}/regress", "src/main.nim"]]
+
+[[variant]]
+key = "odin-unchecked"
+language = "odin"
+name = "Odin, checks off"
+group = "checks"
+build = [["odin", "build", ".", "-o:speed", "-microarch:{cpu}", "-no-bounds-check", "-out:{out}/regress"]]
+
+[[variant]]
+key = "v-iterators"
+language = "v"
+name = "V, iterator loops"
+group = "checks"
+build = [
+    ["cp", "-r", ".", "{out}/source"],
+    ["patch", "-s", "-d", "{out}/source", "-p1", "-i", "{study}/variants/v_iterators.patch"],
+    ["v", "-prod", "-cc", "gcc", "-cflags", "-march={cpu}", "-o", "{out}/regress", "{out}/source"],
+]
+
+[[variant]]
+key = "v-unchecked"
+language = "v"
+name = "V, -no-bounds-checking"
+group = "checks"
+build = [["v", "-prod", "-no-bounds-checking", "-cc", "gcc", "-cflags", "-march={cpu}", "-o", "{out}/regress", "."]]
+
+# x86-64-v3 adds wider vectors (AVX2). It also adds fused multiply-add, which would
+# change the arithmetic, so it is switched off where the compiler could use it.
+
+[[variant]]
+key = "c-v3"
+language = "c"
+name = "C, x86-64-v3"
+group = "cpu"
+build = [["gcc", "-std=c17", "-D_POSIX_C_SOURCE=200809L", "-O3", "-march=x86-64-v3", "-ffp-contract=off", "-o", "{out}/regress", "src/main.c", "src/dataset.c", "src/regression.c", "-lm"]]
+
+[[variant]]
+key = "cpp-v3"
+language = "cpp"
+name = "C++, x86-64-v3"
+group = "cpu"
+build = [["g++", "-std=c++23", "-O3", "-march=x86-64-v3", "-ffp-contract=off", "-o", "{out}/regress", "src/main.cpp", "src/dataset.cpp", "src/regression.cpp"]]
+
+[[variant]]
+key = "v-v3"
+language = "v"
+name = "V, x86-64-v3"
+group = "cpu"
+build = [["v", "-prod", "-cc", "gcc", "-cflags", "-march=x86-64-v3 -ffp-contract=off", "-o", "{out}/regress", "."]]
+
+[[variant]]
+key = "zig-v3"
+language = "zig"
+name = "Zig, x86-64-v3"
+group = "cpu"
+build = [["zig", "build-exe", "src/main.zig", "-O", "ReleaseFast", "-mcpu", "x86_64_v3", "--cache-dir", "{out}/cache", "--global-cache-dir", "{out}/cache", "-femit-bin={out}/regress"]]
+
+[[variant]]
+key = "nim-v3"
+language = "nim"
+name = "Nim, x86-64-v3"
+group = "cpu"
+build = [["nim", "c", "-d:release", "--cc:gcc", "--passC:-march=x86-64-v3 -ffp-contract=off", "--hints:off", "--nimcache:{out}/cache", "-o:{out}/regress", "src/main.nim"]]
+
+[[variant]]
+key = "crystal-v3"
+language = "crystal"
+name = "Crystal, x86-64-v3"
+group = "cpu"
+build = [["crystal", "build", "--release", "--no-debug", "--mcpu=x86-64-v3", "-o", "{out}/regress", "src/main.cr"]]
+
+[[variant]]
+key = "odin-v3"
+language = "odin"
+name = "Odin, x86-64-v3"
+group = "cpu"
+build = [["odin", "build", ".", "-o:speed", "-microarch:x86-64-v3", "-out:{out}/regress"]]
+
+[[variant]]
+key = "java-sse"
+language = "java"
+name = "Java limited to SSE4"
+group = "cpu"
+run = ["java", "-XX:UseAVX=0", "-cp", "{out}", "regress.Main"]

@@ -2,7 +2,7 @@
 
 The `read_xlsx_v` module is an adapted copy of
 [fanlia/read_xlsx_v](https://github.com/fanlia/read_xlsx_v). It is not the team's own
-work. The changes are listed in the [notices](../../THIRD_PARTY_NOTICES.md).
+work. The changes are listed in the [notices](../../../../THIRD_PARTY_NOTICES.md).
 
 ## Inside an .xlsx file
 
@@ -36,4 +36,4 @@ Rows without any content are dropped. Everything is returned as text, and
 The first data row of `test_data.xlsx` becomes `['300', '7985']`, and then 300.0 in the
 feature column and 7985.0 in the target.
 
-Known gaps are in [limitations](limitations-and-future-work.md).
+Known gaps are in [limitations](limitations.md).

@@ -1,6 +1,6 @@
 """Convert the sample Excel file to shared/housing.csv, or check that they still match.
 
-Usage: python scripts/make_shared_data.py [--check]
+Usage: python studies/linear-regression/scripts/make_shared_data.py [--check]
 """
 
 import csv
@@ -10,7 +10,7 @@ from pathlib import Path
 import openpyxl
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "src" / "data" / "test_data_mv.xlsx"
+SOURCE = ROOT / "v-regress" / "src" / "data" / "test_data_mv.xlsx"
 TARGET = ROOT / "shared" / "housing.csv"
 
 

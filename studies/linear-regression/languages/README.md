@@ -22,13 +22,13 @@ programs. The C and C++ tests are built with the address and undefined behaviour
 sanitizers, which report memory errors.
 
 All commands for building, running and testing are in
-[benchmark/languages.toml](../benchmark/languages.toml). To test everything, or only some
-languages:
+[study.toml](../study.toml). To test everything, or only some
+languages, run this from the root of the repository:
 
 ```shell
-python3 benchmark/check.py
-python3 benchmark/check.py zig ruby
+python3 benchmark/check.py linear-regression
+python3 benchmark/check.py linear-regression zig ruby
 ```
 
-The original V library in `src` is separate and unchanged. The V program here is a new
+The original V library in [v-regress](../v-regress/README.md) is separate and unchanged. The V program here is a new
 version that reuses its arrays, as the specification requires.

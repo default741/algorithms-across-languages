@@ -2,7 +2,7 @@
 
 Ten programs trained the same model in the same way. This report gives the main numbers and
 what they show. All measurements, with their spread, are in the
-[generated tables](../results/language-benchmark.md). The [benchmark method](benchmark-method.md)
+[generated tables](../../results/tables.md). The [benchmark method](../../../../docs/benchmark-method.md)
 explains how they were taken.
 
 These results hold for this program, these versions and one laptop. They are not a general
@@ -23,7 +23,7 @@ the way each program was written.
 
 ## Training time
 
-![Training time by language](../images/language_training_time.svg)
+![Training time by language](../images/timed_work.svg)
 
 *Median time for one fit on 98,000 rows (scaled copies), 500 epochs.*
 
@@ -116,7 +116,7 @@ language is done in under a tenth of a second, so nobody would notice the differ
 
 ## Memory
 
-![Peak memory by language](../images/language_memory.svg)
+![Peak memory by language](../images/memory.svg)
 
 *Peak memory for one fit on 98,000 rows.*
 
@@ -145,7 +145,7 @@ no shared system libraries. The size of a runtime depends on how it was packaged
 
 ## Lines of code
 
-![Lines of code and training time](../images/language_trade_off.svg)
+![Lines of code and training time](../images/trade_off.svg)
 
 *Lines of code against training time on 98,000 rows.*
 
@@ -169,7 +169,7 @@ changed by more than 3.4%, and the order of the languages stayed the same. V was
 than C instead of 9.0, and Python 68 times instead of 70.
 
 So differences of a few percent mean nothing here, while the main findings held in both runs. This
-shows repeatability on one machine only. `benchmark/compare.py` makes the comparison.
+shows repeatability on one machine only. `python3 benchmark/compare.py linear-regression` makes the comparison.
 
 What this means for choosing a language is discussed in the
 [language comparison](language-comparison.md).

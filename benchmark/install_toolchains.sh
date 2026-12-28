@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the pinned toolchains into ~/v-regress-toolchains (or $TOOLCHAINS).
+# Install the pinned toolchains into ~/algorithms-toolchains (or $TOOLCHAINS).
 #
 # Needs these Ubuntu packages first (see README.md):
 #   build-essential clang pkg-config unzip libpcre2-dev libgc-dev libevent-dev
@@ -9,7 +9,7 @@
 # Usage: install_toolchains.sh [zig|nim|crystal|odin|v|ruby ...]   (default: all)
 set -euo pipefail
 
-ROOT="${TOOLCHAINS:-$HOME/v-regress-toolchains}"
+ROOT="${TOOLCHAINS:-$HOME/algorithms-toolchains}"
 mkdir -p "$ROOT/downloads"
 
 # fetch NAME URL SHA256: download once, verify, and print the file's path.

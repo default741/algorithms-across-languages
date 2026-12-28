@@ -1,35 +1,12 @@
 # Testing and evaluation
 
-## The ten languages
-
-Every implementation has the same five kinds of test:
-
-1. The shared CSV loads with the right size and values.
-2. A missing file and seven kinds of malformed input are rejected.
-3. Data that follows y = 2a − 3b + 5 gives back these coefficients.
-4. A constant feature gets weight 0.
-5. The shared data gives the expected results, within a relative 10⁻⁹.
-
-`benchmark/check.py` runs them all. It then runs each program on the shared data, compares the
-models bit by bit, and checks that a missing file gives exit status 1. The C and C++ tests are
-built with sanitizers that report memory errors, and the test tools of Zig and Odin report
-memory leaks.
-
-All tests pass, and all ten models are identical in every bit. The benchmark repeats the
-comparison at four data sizes and with every extra setting. The measurements are in
-[results](results.md).
-
-## The original V library
-
-The rest of this report covers the library in `src`.
-
-### Environment
+## Environment
 
 Windows 11, V 0.5.3, Python 3.12, Plotly 7.3.0 and Kaleido 1.5.2. The V tests were also
 run on the weekly build of 10 December 2026, and with V 0.5.3 on Ubuntu 26.04. macOS was not
 tested.
 
-### Tests
+## Tests
 
 There are 39 V tests and 7 Python test cases. The original had none.
 
@@ -48,10 +25,10 @@ To check that the tests detect the original bugs, six of them were put back one 
 time in a copy of the code: bugs 1, 2, 4 and 6, and both parts of bug 5 in
 [this list](design-decisions.md#bugs-fixed). The tests failed each time, as they should.
 
-### Comparison with the original
+## Comparison with the original
 
 The original code was built with V 0.4.3, the release from November 2023. Its output is
-saved in [original_output.txt](../results/original_output.txt).
+saved in [original_output.txt](results/original_output.txt).
 
 | Data | Value | Original | Current, default settings | Reason for the difference |
 |---|---|---|---|---|
@@ -71,10 +48,10 @@ The table layout and the plot also changed, as described in
 [design decisions](design-decisions.md#bugs-fixed). The fixes alone hardly change the fit.
 Scaling does.
 
-### Fit
+## Fit
 
 500 epochs each. RMSE is in dollars. The full data is in
-[final_fits.csv](../results/final_fits.csv).
+[final_fits.csv](results/final_fits.csv).
 
 | Data | Setup | R² | RMSE | Cross-validated R² | Cross-validated RMSE |
 |---|---|---|---|---|---|
@@ -91,21 +68,21 @@ over all of these predictions.
 
 On three features, scaling lowers the training RMSE by 65%, from 3,834 to 1,347.
 
-![Training error by epoch for three setups](../images/convergence.svg)
+![Training error by epoch for three setups](images/convergence.svg)
 
 *Three-feature data, first 50 epochs. After three epochs the raw runs improve by less than
 one dollar.
 The scaled run starts from zero and is within a dollar of the best possible RMSE by
 epoch 50.*
 
-### Check against NumPy
+## Check against NumPy
 
-[check_reference.py](../../scripts/check_reference.py) solves the same problem directly
+[check_reference.py](../scripts/check_reference.py) solves the same problem directly
 with `numpy.linalg.lstsq`. Every scaled fit matches it with a relative error below
 10⁻⁷ in every coefficient. A difference that small is consistent with the six
 decimals stored in the CSV file.
 
-### What the results do not show
+## What the results do not show
 
 - **The prices are not market data.** The features of the three-feature file match the
   first 98 rows of a public housing dataset, but the prices do not. How they were made was

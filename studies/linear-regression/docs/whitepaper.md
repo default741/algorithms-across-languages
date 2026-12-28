@@ -70,7 +70,7 @@ There is no early stopping.
 
 ### Keeping it fair
 
-![Structure of the study](images/study_architecture.svg)
+![Structure of the study](images/structure.svg)
 
 *Figure 1. Structure of the study.*
 
@@ -115,7 +115,7 @@ The RMSE is $1,346.98 and R² is 0.996.
 Java, C and Odin lie within 7% of each other, too close to name a winner on one machine. Ruby's
 optional YJIT compiler makes it 1.4 times faster, which still leaves it behind Python.
 
-![Training time by language](images/language_training_time.svg)
+![Training time by language](images/timed_work.svg)
 
 *Figure 2. Median training time on 98,000 rows, with three extra settings.*
 
@@ -182,7 +182,7 @@ Part of what looks like a difference between languages is a difference between c
 
 ### Speed and code size
 
-![Lines of code and training time](images/language_trade_off.svg)
+![Lines of code and training time](images/trade_off.svg)
 
 *Figure 3. Lines of code against training time on 98,000 rows.*
 

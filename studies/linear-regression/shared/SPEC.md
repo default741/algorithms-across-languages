@@ -1,7 +1,7 @@
 # Specification for every implementation
 
 All ten programs do the same work in the same order. The arithmetic follows the
-`--scale` mode of the original V library in `src/linear_regression`.
+`--scale` mode of the original V library in `v-regress/src/linear_regression`.
 
 ## Command line
 

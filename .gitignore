@@ -1,35 +1,28 @@
-# Binaries for programs and plugins
-main
-CSCI_6221_V
+# Compiled programs. Build folders are outside the repository, so these are only
+# left behind by building by hand.
 *.exe
 *.exe~
 *.so
 *.dylib
 *.dll
+*.class
+*.o
 
-# Ignore binary output folders
-bin/
-!/studies/linear-regression/languages/ruby/bin/
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
 
-# Ignore common editor/system specific metadata
+# Plots saved by v-regress
+/studies/linear-regression/v-regress/images/
+/studies/linear-regression/v-regress/src/images/
+
+# Editors and systems
 .DS_Store
 .idea/
 .vscode/
 *.iml
 
-# ENV
+# Local settings and secrets
 .env
-
-# vweb and database
-*.db
-*.js
-
-.editorconfig
-*.html
-/images/
-/studies/linear-regression/v-regress/src/images/
-__pycache__/
-.venv/
-
-# Benchmark builds
-/benchmark/__pycache__/

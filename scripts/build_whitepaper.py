@@ -1,4 +1,6 @@
-"""Convert docs/whitepaper.md to PDF with a Chromium-based browser.
+"""Convert the whitepaper of a study to PDF with a Chromium-based browser.
+
+Usage: python scripts/build_whitepaper.py STUDY
 
 The browser is found automatically; set BROWSER_PATH to choose another one.
 """
@@ -12,9 +14,7 @@ from pathlib import Path
 
 import markdown
 
-DOCS = Path(__file__).resolve().parents[1] / "docs"
-SOURCE = DOCS / "whitepaper.md"
-TARGET = DOCS / "whitepaper.pdf"
+ROOT = Path(__file__).resolve().parents[1]
 CANDIDATES = [
     "msedge",
     "google-chrome",
@@ -58,11 +58,19 @@ def find_browser() -> str:
 
 def main() -> None:
     """Build the PDF from the Markdown source."""
-    body = markdown.markdown(SOURCE.read_text(encoding="utf-8"), extensions=["extra", "sane_lists"])
+    if len(sys.argv) != 2:
+        sys.exit("usage: build_whitepaper.py STUDY")
+    docs = ROOT / "studies" / sys.argv[1] / "docs"
+    source, target = docs / "whitepaper.md", docs / "whitepaper.pdf"
+    if not source.exists():
+        sys.exit(f"There is no {source.relative_to(ROOT)}")
+    text = source.read_text(encoding="utf-8")
+    title = text.split("\n", 1)[0].removeprefix("# ")
+    body = markdown.markdown(text, extensions=["extra", "sane_lists"])
     page = (
         f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
-        f"<title>One Algorithm, Ten Languages: Linear Regression from Scratch</title>"
-        f'<base href="{DOCS.as_uri()}/">'
+        f"<title>{title}</title>"
+        f'<base href="{docs.as_uri()}/">'
         f"<style>{STYLE}</style></head><body>{body}</body></html>"
     )
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
@@ -75,14 +83,14 @@ def main() -> None:
                 "--disable-gpu",
                 f"--user-data-dir={folder}/profile",
                 "--no-pdf-header-footer",
-                f"--print-to-pdf={TARGET}",
+                f"--print-to-pdf={target}",
                 html.as_uri(),
             ],
             check=True,
             capture_output=True,
             timeout=60,
         )
-    print(f"Saved {TARGET.relative_to(DOCS.parent)}")
+    print(f"Saved {target.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

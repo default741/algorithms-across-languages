@@ -1,6 +1,5 @@
 {
-  "source": "Existing V library (src/linear_regression), scaled features, 500 epochs, learning rate 0.1",
-  "relative_tolerance": 1e-9,
+  "source": "Existing V library (v-regress/src/linear_regression), scaled features, 500 epochs, learning rate 0.1",
   "rows": 98,
   "features": 3,
   "weights": [9.924387664833544, -228.53901115066864, 179.89452579813727],
